@@ -878,7 +878,7 @@ const Pricing = () => {
                 {pkg.recommended && (
                   <div
                     className="absolute -top-3 left-8 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider"
-                    style={{ backgroundColor: 'var(--pink-bg)', color: 'var(--red-dark)' }}
+                    style={{ backgroundColor: 'var(--cream)', color: 'var(--red-dark)' }}
                   >
                     ★ Most Popular
                   </div>
