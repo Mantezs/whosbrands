@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowRight, ArrowUpRight, Check, Sparkles, Star, MessageCircle, Mail, ChevronLeft, ChevronRight } from 'lucide-react';
+import { PLANS, DIRECT_DISCOUNT, FASTWORK_PROFILE_URL, INQUIRY_FORM_URL, directPrice, formatTHB } from './lib/plans';
 
 const Instagram = ({ size = 14 }: { size?: number }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -11,7 +12,7 @@ const Instagram = ({ size = 14 }: { size?: number }) => (
   </svg>
 );
 
-const FASTWORK_URL = "https://fastwork.co/user/whosbrandbkk/branding-66179568";
+const FASTWORK_URL = FASTWORK_PROFILE_URL;
 
 const BRANDS = [
   {
@@ -73,11 +74,12 @@ const BRANDS = [
 ];
 
 const STATS = [
-  { value: "58", label: "Brands Named", suffix: "" },
-  { value: "4.8", label: "Average Rating", suffix: "★" },
+  { value: "84", label: "Orders Delivered", suffix: "" },
+  { value: "65", label: "Happy Clients", suffix: "" },
+  { value: "4.8", label: "Rating · 38 Reviews", suffix: "★" },
+  { value: "17", label: "Repeat Hires", suffix: "" },
   { value: "100%", label: "Completion Rate", suffix: "" },
-  { value: "10", label: "Repeat Clients", suffix: "" },
-  { value: "38", label: "Min Response", suffix: "" },
+  { value: "~6", label: "Min Response", suffix: "" },
 ];
 
 const useScrollY = () => {
@@ -173,24 +175,40 @@ const Header = ({ scrollY }: { scrollY: number }) => {
           <a href="#process" style={{ color: 'var(--ink)' }} className="text-sm font-medium hover:opacity-60 transition-opacity">Process</a>
           <a href="#pricing" style={{ color: 'var(--ink)' }} className="text-sm font-medium hover:opacity-60 transition-opacity">Pricing</a>
           <a
-            href={FASTWORK_URL}
+            href={INQUIRY_FORM_URL}
             target="_blank"
             rel="noopener noreferrer"
+            style={{ color: 'var(--ink)' }}
+            className="text-sm font-medium hover:opacity-60 transition-opacity"
+          >
+            Inquire
+          </a>
+          <a
+            href="#pricing"
             className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-full transition-all hover:scale-105"
             style={{ backgroundColor: 'var(--red)', color: 'var(--pink-bg)' }}
           >
-            Hire on Fastwork <ArrowUpRight size={14} />
+            Buy · {DIRECT_DISCOUNT * 100}% off <ArrowRight size={14} />
           </a>
         </nav>
-        <a
-          href={FASTWORK_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="md:hidden inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
-          style={{ backgroundColor: 'var(--red)', color: 'var(--pink-bg)' }}
-        >
-          Hire <ArrowUpRight size={12} />
-        </a>
+        <div className="md:hidden flex items-center gap-3">
+          <a
+            href={INQUIRY_FORM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs font-semibold"
+            style={{ color: 'var(--red-dark)' }}
+          >
+            Inquire
+          </a>
+          <a
+            href="#pricing"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full"
+            style={{ backgroundColor: 'var(--red)', color: 'var(--pink-bg)' }}
+          >
+            Buy <ArrowRight size={12} />
+          </a>
+        </div>
       </div>
     </header>
   );
@@ -433,9 +451,7 @@ const Hero = ({ scrollY }: { scrollY: number }) => {
           <Reveal delay={0.55}>
             <div className="relative mt-8 md:mt-10 flex flex-col sm:flex-row gap-4" style={{ zIndex: 20 }}>
               <a
-                href={FASTWORK_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                href="#pricing"
                 className="group inline-flex items-center justify-center gap-3 px-7 py-4 rounded-full font-bold transition-all hover:scale-[1.03] active:scale-[0.98]"
                 style={{
                   backgroundColor: 'var(--red)',
@@ -526,7 +542,7 @@ const Services = () => {
     {
       title: "Slogans & Voice",
       titleTh: "สโลแกน + น้ำเสียงแบรนด์",
-      desc: "Available in the premium package. Two taglines that carry the brand forward.",
+      desc: "Included in Brand Me Better. Two slogans that carry the brand forward.",
       icon: <Star size={24} />,
     },
   ];
@@ -804,41 +820,35 @@ const Process = () => {
   );
 };
 
+const useCheckout = () => {
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const buy = async (planId: string) => {
+    setLoadingId(planId);
+    setError(null);
+    try {
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planId }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) throw new Error(data.error || 'Checkout failed');
+      window.location.href = data.url;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Checkout failed');
+      setLoadingId(null);
+    }
+  };
+
+  return { buy, loadingId, error };
+};
+
 const Pricing = () => {
-  const packages = [
-    {
-      name: "Name Me Now",
-      price: "2,999",
-      days: "4 days",
-      daysTh: "4 วัน",
-      features: [
-        "5 brand name candidates",
-        "Concept sheet + meaning",
-        "Tone & emotion analysis",
-        "Domain + social handle check",
-        "One revision round",
-        "1:1 call to walk through names",
-      ],
-      cta: "Start here",
-      recommended: false,
-    },
-    {
-      name: "Brand Me Better",
-      price: "3,999",
-      days: "4 days",
-      daysTh: "4 วัน",
-      features: [
-        "Everything in Name Me Now",
-        "2 crafted slogans",
-        "Extended brand voice notes",
-        "Usage guidelines per name",
-        "One revision round",
-        "1:1 call to walk through names",
-      ],
-      cta: "Go bigger",
-      recommended: true,
-    },
-  ];
+  const { buy, loadingId, error } = useCheckout();
+  const naming = PLANS.filter((p) => p.group === 'naming');
+  const strategy = PLANS.filter((p) => p.group === 'strategy');
 
   return (
     <section id="pricing" className="relative py-20 md:py-28 px-6 md:px-10">
@@ -860,12 +870,24 @@ const Pricing = () => {
             >
               Pick your pace.
             </h2>
+            <p className="mt-4 text-base md:text-lg" style={{ color: 'var(--ink)', opacity: 0.85 }}>
+              Buy direct and save {DIRECT_DISCOUNT * 100}% · pay by card or Thai QR
+            </p>
+            <p className="thai mt-1 text-sm" style={{ color: 'var(--red-dark)' }}>
+              ซื้อตรงกับเว็บไซต์ ลด {DIRECT_DISCOUNT * 100}% จากราคา Fastwork · ชำระด้วยบัตรหรือ QR พร้อมเพย์
+            </p>
           </div>
         </Reveal>
 
+        {error && (
+          <p className="text-center mb-6 text-sm font-semibold" style={{ color: 'var(--red-dark)' }} role="alert">
+            {error}
+          </p>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 max-w-4xl mx-auto">
-          {packages.map((pkg, i) => (
-            <Reveal key={i} delay={i * 0.1}>
+          {naming.map((pkg, i) => (
+            <Reveal key={pkg.id} delay={i * 0.1}>
               <div
                 className="relative p-8 md:p-10 rounded-3xl h-full flex flex-col"
                 style={{
@@ -893,7 +915,7 @@ const Pricing = () => {
                 >
                   {pkg.name}
                 </h3>
-                <div className="flex items-baseline gap-2 mb-2">
+                <div className="flex items-baseline gap-3 mb-2 flex-wrap">
                   <span
                     className="display"
                     style={{
@@ -903,11 +925,12 @@ const Pricing = () => {
                       letterSpacing: '-0.04em',
                     }}
                   >
-                    ฿{pkg.price}
+                    ฿{formatTHB(directPrice(pkg))}
                   </span>
+                  <span className="text-lg line-through opacity-60">฿{formatTHB(pkg.fastworkPrice)}</span>
                 </div>
                 <p className="text-sm mb-7 opacity-80">
-                  {pkg.days} turnaround · <span className="thai">ส่งงานใน {pkg.daysTh}</span>
+                  {pkg.days} days turnaround · <span className="thai">ส่งงานใน {pkg.days} วัน</span>
                 </p>
 
                 <ul className="space-y-3 mb-8 flex-1">
@@ -923,24 +946,111 @@ const Pricing = () => {
                   ))}
                 </ul>
 
-                <a
-                  href={FASTWORK_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex items-center justify-center gap-2 w-full px-6 py-3.5 rounded-full font-bold transition-all hover:scale-[1.02] active:scale-[0.98]"
+                <button
+                  type="button"
+                  onClick={() => buy(pkg.id)}
+                  disabled={loadingId !== null}
+                  className="group inline-flex items-center justify-center gap-2 w-full px-6 py-3.5 rounded-full font-bold transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 disabled:hover:scale-100 cursor-pointer"
                   style={{
                     backgroundColor: pkg.recommended ? 'var(--pink-bg)' : 'var(--red)',
                     color: pkg.recommended ? 'var(--red-dark)' : 'var(--pink-bg)',
                     fontSize: 16,
                   }}
                 >
-                  {pkg.cta}
+                  {loadingId === pkg.id ? 'Opening checkout…' : <>Buy now · <span className="thai">ซื้อเลย</span></>}
                   <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+                </button>
+                <a
+                  href={pkg.fastworkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center justify-center gap-1 text-sm font-semibold hover:opacity-70 transition-opacity"
+                >
+                  or hire on Fastwork · ฿{formatTHB(pkg.fastworkPrice)} <ArrowUpRight size={14} />
                 </a>
               </div>
             </Reveal>
           ))}
         </div>
+
+        <Reveal>
+          <div className="mt-20 md:mt-24 mb-10 text-center">
+            <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: 'var(--red-dark)' }}>
+              Beyond the name · บริการอื่นๆ
+            </span>
+            <h3
+              className="display mt-3"
+              style={{ color: 'var(--red)', fontSize: 'clamp(28px, 4vw, 44px)' }}
+            >
+              Strategy that <span className="serif" style={{ fontWeight: 400 }}>sells.</span>
+            </h3>
+          </div>
+        </Reveal>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
+          {strategy.map((s, i) => (
+            <Reveal key={s.id} delay={i * 0.05} className="h-full">
+              <div
+                className="p-7 md:p-8 rounded-3xl h-full flex flex-col"
+                style={{ backgroundColor: 'var(--cream)', border: '1.5px solid rgba(232, 53, 63, 0.12)' }}
+              >
+                <h4 className="display text-xl md:text-2xl" style={{ color: 'var(--red)', letterSpacing: '-0.02em' }}>
+                  {s.name}
+                </h4>
+                <p className="thai text-sm mt-1 mb-3" style={{ color: 'var(--red-dark)', opacity: 0.85 }}>
+                  {s.nameTh}
+                </p>
+                <p className="text-sm md:text-base leading-relaxed flex-1" style={{ color: 'var(--ink)' }}>
+                  {s.summary}
+                </p>
+                <div className="mt-6 flex items-center justify-between gap-4 flex-wrap">
+                  <div className="flex items-baseline gap-2">
+                    <span className="display text-3xl" style={{ color: 'var(--red)' }}>
+                      ฿{formatTHB(directPrice(s))}
+                    </span>
+                    <span className="text-sm line-through opacity-50">฿{formatTHB(s.fastworkPrice)}</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <a
+                      href={s.fastworkUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-semibold hover:opacity-70 transition-opacity"
+                      style={{ color: 'var(--red-dark)' }}
+                    >
+                      Fastwork
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => buy(s.id)}
+                      disabled={loadingId !== null}
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-sm font-bold transition-all hover:scale-105 disabled:opacity-60 disabled:hover:scale-100 cursor-pointer"
+                      style={{ backgroundColor: 'var(--red)', color: 'var(--pink-bg)' }}
+                    >
+                      {loadingId === s.id ? 'Opening…' : 'Buy now'} <ArrowRight size={14} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal>
+          <p className="mt-12 text-center text-sm md:text-base" style={{ color: 'var(--ink)', opacity: 0.85 }}>
+            Not sure which one fits?{' '}
+            <a
+              href={INQUIRY_FORM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold underline underline-offset-4"
+              style={{ color: 'var(--red)' }}
+            >
+              Ask us first
+            </a>{' '}
+            · <span className="thai">สอบถามก่อนได้เลย</span>
+          </p>
+        </Reveal>
       </div>
     </section>
   );
@@ -979,32 +1089,41 @@ const FinalCTA = () => {
 
         <Reveal delay={0.2}>
           <p className="text-base md:text-lg mb-10 max-w-xl mx-auto" style={{ color: 'var(--ink)', opacity: 0.8 }}>
-            Hire us through Fastwork with escrow protection.
-            Chat first, pay only when you&apos;re ready.
+            Buy direct and save {DIRECT_DISCOUNT * 100}%, or hire us through Fastwork with escrow protection.
+            Questions first? Just ask.
           </p>
         </Reveal>
 
         <Reveal delay={0.3}>
-          <a
-            href={FASTWORK_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex items-center justify-center gap-3 px-10 py-5 rounded-full font-bold transition-all hover:scale-[1.04] active:scale-[0.98]"
-            style={{
-              backgroundColor: 'var(--red)',
-              color: 'var(--pink-bg)',
-              fontSize: 19,
-              boxShadow: '0 20px 60px rgba(232, 53, 63, 0.35)',
-            }}
-          >
-            <span>Start your brand on Fastwork</span>
-            <ArrowUpRight size={22} className="transition-transform group-hover:rotate-45" />
-          </a>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <a
+              href="#pricing"
+              className="group inline-flex items-center justify-center gap-3 px-10 py-5 rounded-full font-bold transition-all hover:scale-[1.04] active:scale-[0.98]"
+              style={{
+                backgroundColor: 'var(--red)',
+                color: 'var(--pink-bg)',
+                fontSize: 19,
+                boxShadow: '0 20px 60px rgba(232, 53, 63, 0.35)',
+              }}
+            >
+              <span>Start your brand</span>
+              <ArrowRight size={22} className="transition-transform group-hover:translate-x-1" />
+            </a>
+            <a
+              href={INQUIRY_FORM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-8 py-5 rounded-full font-semibold transition-all hover:scale-[1.02]"
+              style={{ color: 'var(--red-dark)', fontSize: 17, border: '2px solid var(--red)' }}
+            >
+              Ask a question <ArrowUpRight size={18} />
+            </a>
+          </div>
         </Reveal>
 
         <Reveal delay={0.4}>
           <p className="mt-5 text-sm" style={{ color: 'var(--red-dark)', opacity: 0.7 }}>
-            No charge until you agree on scope · <span className="thai">ปรึกษาฟรีก่อนจ้างงาน</span>
+            Card or Thai QR (PromptPay) · <span className="thai">ปรึกษาฟรีก่อนจ้างงาน</span>
           </p>
         </Reveal>
       </div>
@@ -1025,7 +1144,7 @@ const Footer = () => {
               <QuestionBadge size={24} />
             </div>
             <p className="text-sm leading-relaxed opacity-70 max-w-xs">
-              Brand naming studio based in Bangkok.
+              Brand naming &amp; strategy studio based in Bangkok.
               <br />
               <span className="thai">ฮูสแบรนด์</span>
             </p>
@@ -1057,7 +1176,15 @@ const Footer = () => {
             >
               Fastwork Profile <ArrowUpRight size={14} />
             </a>
-            <p className="text-xs opacity-60 mt-2">Response within 38 minutes</p>
+            <a
+              href={INQUIRY_FORM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 flex items-center gap-2 text-sm font-semibold hover:opacity-80 transition-opacity"
+            >
+              Inquiry form <ArrowUpRight size={14} />
+            </a>
+            <p className="text-xs opacity-60 mt-2">Replies in about 6 minutes on Fastwork</p>
           </div>
         </div>
 
