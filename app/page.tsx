@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ArrowRight, ArrowUpRight, Check, Sparkles, Star, MessageCircle, Mail, ChevronLeft, ChevronRight } from 'lucide-react';
 import { PLANS, DIRECT_DISCOUNT, FASTWORK_PROFILE_URL, INQUIRY_FORM_URL, directPrice, formatTHB } from './lib/plans';
 import { FAQ } from './lib/faq';
+import { CONTACT_EMAIL, INSTAGRAM_URL } from './lib/site';
 
 const Instagram = ({ size = 14 }: { size?: number }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1216,17 +1217,22 @@ const Footer = () => {
           <div>
             <h4 className="text-xs font-semibold tracking-widest uppercase mb-4 opacity-60">Contact</h4>
             <ul className="space-y-2 text-sm">
-              <li className="flex items-center gap-2">
-                <Mail size={14} /> hello@whosbrand.com
+              <li>
+                <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex items-center gap-2 hover:opacity-80 transition-opacity">
+                  <Mail size={14} /> {CONTACT_EMAIL}
+                </a>
               </li>
-              <li className="flex items-center gap-2">
-                <MessageCircle size={14} /> LINE: @whosbrand
-              </li>
-              <li className="flex items-center gap-2">
-                <Instagram size={14} /> @whosbrandbkk
+              <li>
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 hover:opacity-80 transition-opacity"
+                >
+                  <Instagram size={14} /> @whosbrand.bkk
+                </a>
               </li>
             </ul>
-            <p className="text-xs opacity-50 mt-3">Placeholder contact info · replace before launch</p>
           </div>
 
           <div>

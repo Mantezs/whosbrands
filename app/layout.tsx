@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { SITE_URL } from "./lib/site";
+import { SITE_URL, CONTACT_EMAIL, INSTAGRAM_URL } from "./lib/site";
 import { FASTWORK_PROFILE_URL } from "./lib/plans";
 import { faqJsonLd, offersJsonLd } from "./lib/faq";
 
@@ -101,7 +101,8 @@ const businessJsonLd = {
     ratingValue: "4.8",
     reviewCount: "38",
   },
-  sameAs: [FASTWORK_PROFILE_URL],
+  email: CONTACT_EMAIL,
+  sameAs: [FASTWORK_PROFILE_URL, INSTAGRAM_URL],
 };
 
 export default function RootLayout({
