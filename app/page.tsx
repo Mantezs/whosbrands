@@ -162,18 +162,92 @@ const Header = ({ scrollY }: { scrollY: number }) => {
   );
 };
 
-const Hero = ({ scrollY }: { scrollY: number }) => {
+// Extruded "solid" depth for the 3D hero letters. Each layer is offset along
+// (--ex, --ey), which follow the pointer, so the depth swings like a real object.
+const EXTRUDE_LAYERS = 14;
+const extrudeShadow = Array.from({ length: EXTRUDE_LAYERS }, (_, i) => {
+  const n = i + 1;
+  const t = n / EXTRUDE_LAYERS;
+  const r = Math.round(200 - t * 70);
+  const g = Math.round(32 - t * 18);
+  const b = Math.round(43 - t * 20);
+  return `calc(var(--ex) * ${n}px) calc(var(--ey) * ${n}px) 0 rgb(${r}, ${g}, ${b})`;
+})
+  .concat('calc(var(--ex) * 18px) calc(var(--ey) * 22px) 28px rgba(120, 10, 18, 0.35)')
+  .join(', ');
+
+const Word3D = ({
+  text,
+  mouse,
+  offsetY,
+  style,
+}: {
+  text: string;
+  mouse: { x: number; y: number };
+  offsetY: number;
+  style?: React.CSSProperties;
+}) => (
+  <div
+    className="display hero3d-word"
+    style={{
+      color: 'var(--red)',
+      fontSize: 'clamp(80px, 13vw, 200px)',
+      lineHeight: 0.86,
+      transform: `translateY(${offsetY}px) perspective(1100px) rotateX(${mouse.y * -14}deg) rotateY(${mouse.x * 18}deg)`,
+      transformStyle: 'preserve-3d',
+      transition: 'transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1)',
+      willChange: 'transform',
+      textShadow: extrudeShadow,
+      ['--ex' as string]: (0.55 - mouse.x * 0.75).toFixed(3),
+      ['--ey' as string]: (0.65 - mouse.y * 0.75).toFixed(3),
+      ...style,
+    }}
+  >
+    <span className="sr-only">{text}</span>
+    <span aria-hidden="true">
+      {Array.from(text).map((ch, i) => (
+        <span key={i} className="hero3d-letter">
+          {ch}
+        </span>
+      ))}
+    </span>
+  </div>
+);
+
+const usePointerTilt = () => {
   const [mouse, setMouse] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
-    const onMove = (e: MouseEvent) => {
-      const x = (e.clientX / window.innerWidth - 0.5) * 2;
-      const y = (e.clientY / window.innerHeight - 0.5) * 2;
-      setMouse({ x, y });
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const update = (clientX: number, clientY: number) => {
+      setMouse({
+        x: (clientX / window.innerWidth - 0.5) * 2,
+        y: (clientY / window.innerHeight - 0.5) * 2,
+      });
     };
-    window.addEventListener('mousemove', onMove);
-    return () => window.removeEventListener('mousemove', onMove);
+    const onMouse = (e: MouseEvent) => update(e.clientX, e.clientY);
+    const onTouch = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (t) update(t.clientX, t.clientY);
+    };
+    const onLeave = () => setMouse({ x: 0, y: 0 });
+    window.addEventListener('mousemove', onMouse);
+    window.addEventListener('touchmove', onTouch, { passive: true });
+    window.addEventListener('touchend', onLeave);
+    document.documentElement.addEventListener('mouseleave', onLeave);
+    return () => {
+      window.removeEventListener('mousemove', onMouse);
+      window.removeEventListener('touchmove', onTouch);
+      window.removeEventListener('touchend', onLeave);
+      document.documentElement.removeEventListener('mouseleave', onLeave);
+    };
   }, []);
+
+  return mouse;
+};
+
+const Hero = ({ scrollY }: { scrollY: number }) => {
+  const mouse = usePointerTilt();
 
   const heroOpacity = Math.max(0, 1 - scrollY / 700);
   const whoY = scrollY * -0.08;
@@ -308,42 +382,21 @@ const Hero = ({ scrollY }: { scrollY: number }) => {
           </Reveal>
 
           <Reveal delay={0.1}>
-            <div
-              className="display"
-              style={{
-                color: 'var(--red)',
-                fontSize: 'clamp(80px, 13vw, 200px)',
-                lineHeight: 0.86,
-                transform: `translateY(${whoY}px)`,
-                willChange: 'transform',
-              }}
-            >
-              Who&apos;s
-            </div>
+            <Word3D text="Who's" mouse={mouse} offsetY={whoY} />
           </Reveal>
 
           <Reveal delay={0.2}>
             <div className="flex items-center gap-4 md:gap-6 flex-wrap">
-              <div
-                className="display"
-                style={{
-                  color: 'var(--red)',
-                  fontSize: 'clamp(80px, 13vw, 200px)',
-                  lineHeight: 0.86,
-                  transform: `translateY(${brandY}px)`,
-                  willChange: 'transform',
-                }}
-              >
-                Brand
-              </div>
+              <Word3D text="Brand" mouse={mouse} offsetY={brandY} />
               <div
                 style={{
-                  transform: `translateY(calc(-6% + ${questionY}px)) rotate(${scrollY * 0.05}deg)`,
+                  transform: `translateY(calc(-6% + ${questionY}px)) perspective(900px) rotateX(${mouse.y * -22}deg) rotateY(${mouse.x * 28}deg) rotate(${scrollY * 0.05}deg)`,
+                  transition: 'transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1)',
                   willChange: 'transform',
                 }}
               >
                 <div
-                  className="rounded-full inline-flex items-center justify-center"
+                  className="hero3d-badge rounded-full inline-flex items-center justify-center"
                   style={{
                     width: 'clamp(64px, 9vw, 130px)',
                     height: 'clamp(64px, 9vw, 130px)',
@@ -352,7 +405,8 @@ const Hero = ({ scrollY }: { scrollY: number }) => {
                     fontFamily: '"Archivo Black"',
                     fontSize: 'clamp(42px, 6vw, 88px)',
                     lineHeight: 1,
-                    boxShadow: '0 18px 56px rgba(232, 53, 63, 0.35)',
+                    boxShadow: `${mouse.x * -14}px ${18 + mouse.y * -10}px 0 #8f0f17, ${mouse.x * -20}px ${30 + mouse.y * -14}px 56px rgba(232, 53, 63, 0.4)`,
+                    transition: 'box-shadow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1)',
                   }}
                 >
                   ?
@@ -1305,6 +1359,23 @@ export default function Page() {
         @keyframes scrollX {
           from { transform: translateX(0); }
           to { transform: translateX(-50%); }
+        }
+
+        .hero3d-letter {
+          display: inline-block;
+          transform-style: preserve-3d;
+          transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.35s ease;
+          cursor: default;
+        }
+        .hero3d-letter:hover {
+          transform: translateZ(70px) translateY(-0.06em) rotateX(-12deg) scale(1.06);
+          color: #ff4a55;
+        }
+        .hero3d-badge { transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); cursor: default; }
+        .hero3d-badge:hover { transform: rotateY(360deg) scale(1.08); }
+        @media (prefers-reduced-motion: reduce) {
+          .hero3d-letter, .hero3d-badge { transition: none; }
+          .hero3d-letter:hover, .hero3d-badge:hover { transform: none; }
         }
 
         .scrollbar-hide::-webkit-scrollbar { display: none; }
