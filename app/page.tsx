@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
-import { ArrowRight, ArrowUpRight, Check, Sparkles, Star, MessageCircle, Mail, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Sparkles, Star, MessageCircle, Mail, ChevronLeft, ChevronRight, Phone, Compass } from 'lucide-react';
 import { PLANS, DIRECT_DISCOUNT, FASTWORK_PROFILE_URL, INQUIRY_FORM_URL, directPrice, formatTHB } from './lib/plans';
 import { FAQ } from './lib/faq';
 import { WORKS } from './lib/work';
@@ -624,6 +624,18 @@ const Services = () => {
       titleTh: "สโลแกน + น้ำเสียงแบรนด์",
       desc: "Included in Brand Me Better. Two slogans that carry the brand forward.",
       icon: <Star size={24} />,
+    },
+    {
+      title: "Walkthrough Call",
+      titleTh: "คอลอธิบายที่มาของชื่อ",
+      desc: "We talk you through every name: the idea, the feeling, where it fits. Then one revision round.",
+      icon: <Phone size={24} />,
+    },
+    {
+      title: "Brand Strategy",
+      titleTh: "แผนธุรกิจ + กลยุทธ์สินค้า",
+      desc: "Beyond the name: business plans, product strategy and customer psychology to help it sell.",
+      icon: <Compass size={24} />,
     },
   ];
 
