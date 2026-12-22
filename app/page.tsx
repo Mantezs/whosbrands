@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
-import { ArrowRight, ArrowUpRight, Check, Sparkles, Star, MessageCircle, Mail, ChevronRight, Compass } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Sparkles, Star, MessageCircle, Mail, ChevronRight, Compass, User } from 'lucide-react';
 import { PLANS, DIRECT_DISCOUNT, FASTWORK_PROFILE_URL, INQUIRY_FORM_URL, directPrice, formatTHB } from './lib/plans';
 import { FAQ } from './lib/faq';
 import { WORKS } from './lib/work';
@@ -21,6 +21,7 @@ const Instagram = ({ size = 14 }: { size?: number }) => (
 const FASTWORK_URL = FASTWORK_PROFILE_URL;
 
 const STATS = [
+  { value: "370+", label: "Names Created", suffix: "" },
   { value: "84", label: "Orders Delivered", suffix: "" },
   { value: "65", label: "Happy Clients", suffix: "" },
   { value: "4.8", label: "Rating · 38 Reviews", suffix: "★" },
@@ -908,86 +909,119 @@ const Stars = ({ rating, size = 18 }: { rating: number; size?: number }) => (
 const formatThaiDate = (d: string) =>
   new Date(d).toLocaleDateString('th-TH', { year: 'numeric', month: 'short' });
 
+const AVATAR_GRADIENTS = [
+  'linear-gradient(145deg, #ff5a63, #b8151f)',
+  'linear-gradient(145deg, #f8a7ae, #e8353f)',
+  'linear-gradient(145deg, #ff8a5c, #d62839)',
+  'linear-gradient(145deg, #e8353f, #7a0c14)',
+];
+
+const ReviewAvatar = ({ name, avatar }: { name: string | null; avatar?: string }) => {
+  const base = 'inline-flex items-center justify-center w-11 h-11 rounded-full shrink-0 overflow-hidden';
+  if (avatar) return <img src={avatar} alt="" className={`${base} object-cover`} />;
+  if (!name)
+    return (
+      <span className={base} style={{ background: 'rgba(232, 53, 63, 0.14)', color: 'var(--red)' }} aria-hidden="true">
+        <User size={20} />
+      </span>
+    );
+  const hash = Array.from(name).reduce((h, c) => h + c.charCodeAt(0), 0);
+  return (
+    <span
+      className={`${base} display text-lg`}
+      style={{ background: AVATAR_GRADIENTS[hash % AVATAR_GRADIENTS.length], color: 'var(--pink-bg)' }}
+      aria-hidden="true"
+    >
+      {name[0].toUpperCase()}
+    </span>
+  );
+};
+
 const Reviews = () => {
-  const { rating, count, orders, repeatHires } = REVIEW_SUMMARY;
+  const { rating, count, orders, repeatHires, namesCreated } = REVIEW_SUMMARY;
+  const stats = [
+    { value: `${namesCreated}+`, label: 'Names created', th: 'ชื่อที่คิดให้ลูกค้า' },
+    { value: orders, label: 'Orders', th: 'ออเดอร์' },
+    { value: repeatHires, label: 'Repeat hires', th: 'จ้างซ้ำ' },
+  ];
   return (
     <section id="reviews" className="relative py-20 md:py-28 px-6 md:px-10 overflow-hidden" style={{ backgroundColor: 'var(--pink-lt)' }}>
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div className="glass-blob" style={{ width: 460, height: 460, right: '-6%', top: '10%', background: 'radial-gradient(circle, rgba(232, 53, 63, 0.35), transparent 65%)' }} />
-        <div className="glass-blob" style={{ width: 380, height: 380, left: '-4%', bottom: '-10%', background: 'radial-gradient(circle, rgba(248, 167, 174, 0.8), transparent 65%)', animationDelay: '-9s' }} />
+        <div className="glass-blob" style={{ width: 480, height: 480, right: '-6%', top: '4%', background: 'radial-gradient(circle, rgba(232, 53, 63, 0.35), transparent 65%)' }} />
+        <div className="glass-blob" style={{ width: 420, height: 420, left: '-6%', top: '45%', background: 'radial-gradient(circle, rgba(248, 167, 174, 0.85), transparent 65%)', animationDelay: '-9s' }} />
+        <div className="glass-blob" style={{ width: 380, height: 380, right: '20%', bottom: '-8%', background: 'radial-gradient(circle, rgba(184, 21, 31, 0.25), transparent 65%)', animationDelay: '-4s' }} />
       </div>
 
-      <div className="relative max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-10 lg:gap-14 items-center">
+      <div className="relative max-w-5xl mx-auto">
         <Reveal>
-          <div>
-            <div className="flex items-center gap-3 mb-4">
-              <div style={{ width: 36, height: 2, backgroundColor: 'var(--red)' }} />
-              <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: 'var(--red-dark)' }}>
-                Reviews · รีวิวจากลูกค้า
-              </span>
-            </div>
-            <h2 className="display" style={{ color: 'var(--red)', fontSize: 'clamp(36px, 5vw, 60px)' }}>
-              Don&apos;t take <span className="serif" style={{ fontWeight: 400 }}>our word</span> for it.
-            </h2>
-
-            <div className="mt-8 flex items-end gap-4">
-              <span className="display" style={{ color: 'var(--red)', fontSize: 'clamp(72px, 9vw, 104px)', lineHeight: 0.85 }}>
-                {rating}
-              </span>
-              <div className="pb-1">
-                <Stars rating={rating} size={22} />
-                <p className="thai mt-2 text-sm" style={{ color: 'var(--red-dark)' }}>
-                  คะแนนเฉลี่ยจาก {count} รีวิวบน Fastwork
-                </p>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-end mb-12 md:mb-14">
+            <div>
+              <div className="flex items-center gap-3 mb-4">
+                <div style={{ width: 36, height: 2, backgroundColor: 'var(--red)' }} />
+                <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: 'var(--red-dark)' }}>
+                  Reviews · รีวิวจากลูกค้า
+                </span>
+              </div>
+              <h2 className="display" style={{ color: 'var(--red)', fontSize: 'clamp(36px, 5vw, 60px)' }}>
+                Don&apos;t take <span className="serif" style={{ fontWeight: 400 }}>our word</span> for it.
+              </h2>
+              <div className="mt-7 flex items-end gap-4">
+                <span className="display" style={{ color: 'var(--red)', fontSize: 'clamp(64px, 8vw, 96px)', lineHeight: 0.85 }}>
+                  {rating}
+                </span>
+                <div className="pb-1">
+                  <Stars rating={rating} size={22} />
+                  <p className="thai mt-2 text-sm" style={{ color: 'var(--red-dark)' }}>
+                    คะแนนเฉลี่ยจาก {count} รีวิวบน Fastwork
+                  </p>
+                </div>
               </div>
             </div>
 
-            <div className="mt-8 flex gap-8">
-              <div>
-                <p className="display text-3xl" style={{ color: 'var(--red)' }}>{orders}</p>
-                <p className="text-xs uppercase tracking-wider font-semibold opacity-70">Orders</p>
+            <div className="lg:justify-self-end">
+              <div className="grid grid-cols-3 gap-3">
+                {stats.map((st) => (
+                  <div key={st.label} className="glass-card" style={{ height: 'auto', padding: '20px 18px', borderRadius: 22 }}>
+                    <p className="display" style={{ color: 'var(--red)', fontSize: 'clamp(26px, 3vw, 36px)' }}>{st.value}</p>
+                    <p className="mt-1 text-[11px] uppercase tracking-wider font-semibold" style={{ opacity: 0.7 }}>{st.label}</p>
+                    <p className="thai text-xs" style={{ color: 'var(--red-dark)', opacity: 0.8 }}>{st.th}</p>
+                  </div>
+                ))}
               </div>
-              <div>
-                <p className="display text-3xl" style={{ color: 'var(--red)' }}>{repeatHires}</p>
-                <p className="text-xs uppercase tracking-wider font-semibold opacity-70">Repeat hires</p>
-              </div>
+              <a
+                href={FASTWORK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="thai mt-5 inline-flex items-center gap-1.5 text-sm font-semibold hover:opacity-70 transition-opacity"
+                style={{ color: 'var(--red-dark)' }}
+              >
+                อ่านรีวิวทั้งหมด {count} รีวิวบน Fastwork <ArrowUpRight size={15} />
+              </a>
             </div>
-
-            <a
-              href={FASTWORK_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="thai mt-8 inline-flex items-center gap-1.5 font-semibold hover:opacity-70 transition-opacity"
-              style={{ color: 'var(--red-dark)' }}
-            >
-              อ่านรีวิวทั้งหมด {count} รีวิวบน Fastwork <ArrowUpRight size={16} />
-            </a>
           </div>
         </Reveal>
 
-        <div className="space-y-5">
+        <div className="columns-1 md:columns-2 lg:columns-3 gap-5">
           {REVIEWS.map((r, i) => (
-            <Reveal key={r.name + r.date} delay={0.1 + i * 0.1}>
+            <Reveal key={`${r.name}-${r.date}-${i}`} delay={(i % 3) * 0.08} className="break-inside-avoid mb-5">
               <figure className="glass-card review-card" style={{ height: 'auto' }}>
                 <span className="serif review-quote" aria-hidden="true">&ldquo;</span>
-                <Stars rating={r.rating} />
-                <blockquote className="thai mt-4 text-lg md:text-xl leading-relaxed" style={{ color: 'var(--ink)', fontWeight: 500 }}>
+                <Stars rating={r.rating} size={16} />
+                <blockquote className="thai mt-3 text-base md:text-[17px] leading-relaxed" style={{ color: 'var(--ink)', fontWeight: 500 }}>
                   {r.textTh}
                 </blockquote>
-                <p className="mt-2 text-sm italic" style={{ color: 'var(--ink)', opacity: 0.6 }}>
+                <p className="mt-2 text-[13px] italic leading-relaxed" style={{ color: 'var(--ink)', opacity: 0.55 }}>
                   {r.textEn}
                 </p>
                 <figcaption className="mt-5 flex items-center gap-3">
-                  <span
-                    className="inline-flex items-center justify-center w-10 h-10 rounded-full display text-base"
-                    style={{ backgroundColor: 'var(--red)', color: 'var(--pink-bg)' }}
-                    aria-hidden="true"
-                  >
-                    {/^[a-z]/i.test(r.name) ? r.name[0].toUpperCase() : '?'}
-                  </span>
-                  <span>
-                    <span className="thai block font-semibold text-sm" style={{ color: 'var(--red-dark)' }}>{r.name}</span>
-                    <span className="thai block text-xs opacity-60">รีวิวบน Fastwork · {formatThaiDate(r.date)}</span>
+                  <ReviewAvatar name={r.name} avatar={r.avatar} />
+                  <span className="min-w-0">
+                    <span className="thai block font-semibold text-sm truncate" style={{ color: 'var(--red-dark)' }}>
+                      {r.name ?? 'ลูกค้า (ไม่ระบุชื่อ)'}
+                    </span>
+                    <span className="thai block text-xs opacity-60">
+                      {r.note ? `${r.note} · ` : ''}Fastwork · {formatThaiDate(r.date)}
+                    </span>
                   </span>
                 </figcaption>
               </figure>
@@ -1261,7 +1295,7 @@ const AboutFaq = () => {
               เพื่อให้คุณนำชื่อไปใช้ได้ทันที คิดชื่อได้ทั้งภาษาไทย อังกฤษ และญี่ปุ่น
             </p>
             <p>
-              ที่ผ่านมาเราส่งงานไปแล้วกว่า 84 ออเดอร์ ได้คะแนนรีวิวเฉลี่ย 4.8 ดาว และมีลูกค้ากลับมาจ้างซ้ำ 17 ครั้ง
+              ที่ผ่านมาเราคิดชื่อแบรนด์ให้ลูกค้าไปแล้วกว่า 370 ชื่อ จากกว่า 84 ออเดอร์ ได้คะแนนรีวิวเฉลี่ย 4.8 ดาว และมีลูกค้ากลับมาจ้างซ้ำ 17 ครั้ง
             </p>
           </div>
         </Reveal>
@@ -1618,7 +1652,7 @@ export default function Page() {
         @media (hover: hover) {
           .glass-grid:hover .glass-card:not(:hover) { opacity: 0.6; filter: saturate(0.8); transform: perspective(900px) scale(0.97); }
         }
-        .review-card { padding: 30px 30px 26px; }
+        .review-card { padding: 26px 26px 22px; }
         .review-card:hover { transform: perspective(900px) scale(1.02) translateY(-4px); }
         .review-quote {
           position: absolute !important;
