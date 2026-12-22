@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
-import { ArrowRight, ArrowUpRight, Check, Sparkles, Star, MessageCircle, Mail, ChevronLeft, ChevronRight, Phone, Compass } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Sparkles, Star, MessageCircle, Mail, ChevronRight, Compass } from 'lucide-react';
 import { PLANS, DIRECT_DISCOUNT, FASTWORK_PROFILE_URL, INQUIRY_FORM_URL, directPrice, formatTHB } from './lib/plans';
 import { FAQ } from './lib/faq';
 import { WORKS } from './lib/work';
@@ -597,192 +597,119 @@ const StatsBar = () => {
   );
 };
 
-const Services = () => {
-  const scrollRef = useRef<HTMLDivElement>(null);
+const SERVICES = [
+  {
+    title: "Brand Names",
+    titleTh: "คิดชื่อแบรนด์ · ตั้งชื่อแบรนด์",
+    desc: "Five crafted names, each with a concept sheet: meaning, tone and where it fits. Plus a call to walk you through them.",
+    icon: <Sparkles size={24} />,
+  },
+  {
+    title: "Availability Checks",
+    titleTh: "เช็กชื่อซ้ำ · โดเมน · โซเชียล",
+    desc: "Duplicate-name, social handle and domain checks on every name, so you can commit with confidence.",
+    icon: <Check size={24} />,
+  },
+  {
+    title: "Slogans & Voice",
+    titleTh: "สโลแกน + น้ำเสียงแบรนด์",
+    desc: "Two slogans that carry the brand forward. Included in Brand Me Better.",
+    icon: <Star size={24} />,
+  },
+  {
+    title: "Brand Strategy",
+    titleTh: "แผนธุรกิจ + กลยุทธ์สินค้า",
+    desc: "Beyond the name: business plans, product strategy and customer psychology to help it sell.",
+    icon: <Compass size={24} />,
+  },
+];
 
-  const services = [
-    {
-      title: "Brand Names",
-      titleTh: "คิดชื่อแบรนด์ · ตั้งชื่อแบรนด์",
-      desc: "Five candidates per project. Each checked for meaning, sound, and ownability.",
-      icon: <Sparkles size={24} />,
-    },
-    {
-      title: "Concept Sheets",
-      titleTh: "คอนเซ็ปต์แบรนด์",
-      desc: "The story behind the name. What it means, how it sounds, why it sticks.",
-      icon: <MessageCircle size={24} />,
-    },
-    {
-      title: "Availability Checks",
-      titleTh: "เช็กโดเมน + โซเชียล",
-      desc: "Domain, handle, and trademark conflict checks before you commit.",
-      icon: <Check size={24} />,
-    },
-    {
-      title: "Slogans & Voice",
-      titleTh: "สโลแกน + น้ำเสียงแบรนด์",
-      desc: "Included in Brand Me Better. Two slogans that carry the brand forward.",
-      icon: <Star size={24} />,
-    },
-    {
-      title: "Walkthrough Call",
-      titleTh: "คอลอธิบายที่มาของชื่อ",
-      desc: "We talk you through every name: the idea, the feeling, where it fits. Then one revision round.",
-      icon: <Phone size={24} />,
-    },
-    {
-      title: "Brand Strategy",
-      titleTh: "แผนธุรกิจ + กลยุทธ์สินค้า",
-      desc: "Beyond the name: business plans, product strategy and customer psychology to help it sell.",
-      icon: <Compass size={24} />,
-    },
-  ];
-
-  // Endless rail: cards are rendered twice. Before each move we silently jump by one
-  // full set when needed, so it can keep advancing (or reversing) without a visible rewind.
-  const pausedUntil = useRef(0);
-  const hovering = useRef(false);
-  const inView = useRef(false);
-
-  const metrics = () => {
-    const el = scrollRef.current;
-    const cards = el?.querySelectorAll<HTMLElement>('[data-rail-card]');
-    if (!el || !cards || cards.length < 2) return null;
-    const step = cards[1].offsetLeft - cards[0].offsetLeft;
-    return { el, step, setWidth: step * services.length };
-  };
-
-  const go = (dir: 1 | -1) => {
-    const m = metrics();
-    if (!m) return;
-    const { el, step, setWidth } = m;
-    if (dir === 1 && el.scrollLeft >= setWidth - 1) {
-      el.scrollTo({ left: el.scrollLeft - setWidth, behavior: 'instant' });
-    } else if (dir === -1 && el.scrollLeft < step - 1) {
-      el.scrollTo({ left: el.scrollLeft + setWidth, behavior: 'instant' });
-    }
-    el.scrollBy({ left: dir * step, behavior: 'smooth' });
-  };
-
-  const scroll = (dir: 'left' | 'right') => {
-    pausedUntil.current = Date.now() + 4000;
-    go(dir === 'left' ? -1 : 1);
-  };
+// Frosted-glass card that tilts toward the pointer. Tilt and glare are written to CSS
+// variables directly, so moving the pointer doesn't re-render React.
+const GlassCard = ({ s, index }: { s: (typeof SERVICES)[number]; index: number }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useRef(false);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const el = scrollRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([entry]) => (inView.current = entry.isIntersecting), { threshold: 0.3 });
-    io.observe(el);
-    const id = window.setInterval(() => {
-      if (!inView.current || hovering.current || document.hidden || Date.now() < pausedUntil.current) return;
-      go(1);
-    }, 1000);
-    return () => {
-      window.clearInterval(id);
-      io.disconnect();
-    };
+    reduced.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }, []);
 
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = ref.current;
+    if (!el || reduced.current) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;
+    const py = (e.clientY - r.top) / r.height;
+    el.style.setProperty('--rx', `${(0.5 - py) * 16}deg`);
+    el.style.setProperty('--ry', `${(px - 0.5) * 18}deg`);
+    el.style.setProperty('--gx', `${px * 100}%`);
+    el.style.setProperty('--gy', `${py * 100}%`);
+  };
+
+  const onLeave = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--ry', '0deg');
+  };
+
   return (
-    <section id="services" className="relative py-20 md:py-28">
-      <div className="max-w-5xl mx-auto px-6 md:px-10">
-        <Reveal>
-          <div className="flex items-end justify-between flex-wrap gap-6 mb-12">
-            <div className="max-w-xl">
-              <div className="flex items-center gap-3 mb-4">
-                <QuestionBadge size={24} />
-                <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: 'var(--red-dark)' }}>
-                  What we do
-                </span>
-              </div>
-              <h2
-                className="display"
-                style={{
-                  color: 'var(--red)',
-                  fontSize: 'clamp(36px, 5vw, 64px)',
-                }}
-              >
-                Names that <span className="serif" style={{ fontWeight: 400 }}>stick.</span>
-              </h2>
-              <p className="thai mt-3 text-base" style={{ color: 'var(--red-dark)' }}>
-                ชื่อที่คนจำ ไม่ใช่แค่ชื่อที่ฟังดูดี
-              </p>
-            </div>
-            <div className="hidden md:flex gap-2">
-              <button
-                onClick={() => scroll('left')}
-                aria-label="Scroll left"
-                className="w-11 h-11 rounded-full flex items-center justify-center transition-all hover:scale-105 active:scale-95"
-                style={{ border: '2px solid var(--red)', color: 'var(--red)' }}
-              >
-                <ChevronLeft size={20} />
-              </button>
-              <button
-                onClick={() => scroll('right')}
-                aria-label="Scroll right"
-                className="w-11 h-11 rounded-full flex items-center justify-center transition-all hover:scale-105 active:scale-95"
-                style={{ backgroundColor: 'var(--red)', color: 'var(--pink-bg)' }}
-              >
-                <ChevronRight size={20} />
-              </button>
-            </div>
-          </div>
-        </Reveal>
+    <div ref={ref} className="glass-card" onPointerMove={onMove} onPointerLeave={onLeave}>
+      <span className="serif glass-num">0{index + 1}</span>
+      <div className="glass-icon">{s.icon}</div>
+      <h3 className="display text-xl md:text-2xl mb-1" style={{ color: 'var(--red)', letterSpacing: '-0.02em' }}>
+        {s.title}
+      </h3>
+      <p className="thai text-sm mb-4" style={{ color: 'var(--red-dark)', opacity: 0.85 }}>
+        {s.titleTh}
+      </p>
+      <p className="text-sm md:text-[15px] leading-relaxed" style={{ color: 'var(--ink)', opacity: 0.85 }}>
+        {s.desc}
+      </p>
+    </div>
+  );
+};
+
+const Services = () => {
+  return (
+    <section id="services" className="relative py-20 md:py-28 overflow-hidden">
+      {/* Soft color fields behind the glass, so the frosting has something to blur. */}
+      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <div className="glass-blob" style={{ width: 420, height: 420, left: '6%', top: '30%', background: 'radial-gradient(circle, rgba(232, 53, 63, 0.55), transparent 65%)' }} />
+        <div className="glass-blob" style={{ width: 520, height: 520, right: '4%', top: '18%', background: 'radial-gradient(circle, rgba(248, 167, 174, 0.9), transparent 65%)', animationDelay: '-6s' }} />
+        <div className="glass-blob" style={{ width: 360, height: 360, left: '42%', bottom: '-8%', background: 'radial-gradient(circle, rgba(184, 21, 31, 0.4), transparent 65%)', animationDelay: '-12s' }} />
       </div>
 
-      <div
-        ref={scrollRef}
-        className="overflow-x-auto scrollbar-hide"
-        onMouseEnter={() => (hovering.current = true)}
-        onMouseLeave={() => (hovering.current = false)}
-        onTouchStart={() => (pausedUntil.current = Date.now() + 4000)}
-        onWheel={() => (pausedUntil.current = Date.now() + 4000)}
-        onFocus={() => (hovering.current = true)}
-        onBlur={() => (hovering.current = false)}
-        style={{
-          scrollSnapType: 'x mandatory',
-          // Snap cards to the same inset as the heading, not to the screen edge.
-          scrollPaddingInline: 'var(--rail-inset)',
-          ['--rail-inset' as string]: 'max(24px, calc((100vw - 1024px) / 2 + 40px))',
-        }}
-      >
-        <div className="flex gap-5" style={{ width: 'max-content' }}>
-          {/* Spacers instead of padding: browsers drop end padding in scroll rows. */}
-          <div aria-hidden="true" className="flex-shrink-0" style={{ width: 'calc(var(--rail-inset) - 20px)' }} />
-          {[...services, ...services].map((s, i) => (
-            <div
-              key={i}
-              data-rail-card
-              aria-hidden={i >= services.length ? true : undefined}
-              className="flex-shrink-0 p-8 rounded-3xl"
+      <div className="relative max-w-5xl mx-auto px-6 md:px-10">
+        <Reveal>
+          <div className="max-w-xl mb-12 md:mb-14">
+            <div className="flex items-center gap-3 mb-4">
+              <QuestionBadge size={24} />
+              <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: 'var(--red-dark)' }}>
+                What we do
+              </span>
+            </div>
+            <h2
+              className="display"
               style={{
-                width: 'min(85vw, 300px)',
-                backgroundColor: 'var(--cream)',
-                border: '1.5px solid rgba(232, 53, 63, 0.12)',
-                scrollSnapAlign: 'start',
+                color: 'var(--red)',
+                fontSize: 'clamp(36px, 5vw, 64px)',
               }}
             >
-              <div
-                className="inline-flex items-center justify-center w-12 h-12 rounded-2xl mb-5"
-                style={{ backgroundColor: 'var(--red)', color: 'var(--pink-bg)' }}
-              >
-                {s.icon}
-              </div>
-              <h3 className="display text-xl md:text-2xl mb-1" style={{ color: 'var(--red)', letterSpacing: '-0.02em' }}>
-                {s.title}
-              </h3>
-              <p className="thai text-sm mb-3" style={{ color: 'var(--red-dark)', opacity: 0.8 }}>
-                {s.titleTh}
-              </p>
-              <p className="text-sm md:text-base leading-relaxed" style={{ color: 'var(--ink)' }}>
-                {s.desc}
-              </p>
-            </div>
+              Names that <span className="serif" style={{ fontWeight: 400 }}>stick.</span>
+            </h2>
+            <p className="thai mt-3 text-base" style={{ color: 'var(--red-dark)' }}>
+              ชื่อที่คนจำ ไม่ใช่แค่ชื่อที่ฟังดูดี
+            </p>
+          </div>
+        </Reveal>
+
+        <div className="glass-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6">
+          {SERVICES.map((s, i) => (
+            <Reveal key={s.title} delay={i * 0.08} className="h-full">
+              <GlassCard s={s} index={i} />
+            </Reveal>
           ))}
-          <div aria-hidden="true" className="flex-shrink-0" style={{ width: 'calc(var(--rail-inset) - 20px)' }} />
         </div>
       </div>
     </section>
@@ -1520,6 +1447,97 @@ export default function Page() {
         @media (prefers-reduced-motion: reduce) {
           .hero3d-letter, .coin3d-spin { transition: none; }
           .hero3d-letter:hover, .coin3d:hover .coin3d-spin { transform: none; }
+        }
+
+        .glass-card {
+          --rx: 0deg; --ry: 0deg; --gx: 50%; --gy: 30%;
+          position: relative;
+          height: 100%;
+          padding: 32px 28px 30px;
+          border-radius: 28px;
+          background: linear-gradient(140deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 245, 240, 0.28) 100%);
+          backdrop-filter: blur(20px) saturate(170%);
+          -webkit-backdrop-filter: blur(20px) saturate(170%);
+          border: 1px solid rgba(255, 255, 255, 0.7);
+          box-shadow:
+            0 24px 60px -20px rgba(184, 21, 31, 0.28),
+            0 2px 6px rgba(184, 21, 31, 0.06),
+            inset 0 1px 0 rgba(255, 255, 255, 0.9),
+            inset 0 -1px 0 rgba(232, 53, 63, 0.08);
+          transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1);
+          transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.5s ease, opacity 0.5s ease, filter 0.5s ease;
+          overflow: hidden;
+          will-change: transform;
+        }
+        .glass-card::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          border-radius: inherit;
+          background: radial-gradient(circle at var(--gx) var(--gy), rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 45%);
+          opacity: 0;
+          transition: opacity 0.4s ease;
+          pointer-events: none;
+        }
+        .glass-card::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          border-radius: inherit;
+          padding: 1px;
+          background: linear-gradient(140deg, rgba(255, 255, 255, 0.95), rgba(232, 53, 63, 0.25) 60%, rgba(255, 255, 255, 0.5));
+          -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          -webkit-mask-composite: xor;
+          mask-composite: exclude;
+          pointer-events: none;
+        }
+        .glass-card > * { position: relative; z-index: 1; }
+        .glass-card:hover {
+          transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.08) translateY(-6px);
+          box-shadow:
+            0 40px 80px -24px rgba(184, 21, 31, 0.45),
+            0 4px 12px rgba(184, 21, 31, 0.1),
+            inset 0 1px 0 rgba(255, 255, 255, 1),
+            inset 0 -1px 0 rgba(232, 53, 63, 0.1);
+          z-index: 5;
+        }
+        .glass-card:hover::before { opacity: 1; }
+        .glass-grid > * { position: relative; }
+        .glass-grid > *:hover { z-index: 5; }
+        @media (hover: hover) {
+          .glass-grid:hover .glass-card:not(:hover) { opacity: 0.6; filter: saturate(0.8); transform: perspective(900px) scale(0.97); }
+        }
+        .glass-num {
+          position: absolute !important;
+          top: 18px; right: 24px;
+          font-size: 40px; line-height: 1;
+          color: var(--red); opacity: 0.22;
+        }
+        .glass-icon {
+          display: inline-flex; align-items: center; justify-content: center;
+          width: 52px; height: 52px; margin-bottom: 22px;
+          border-radius: 16px;
+          color: var(--pink-bg);
+          background: linear-gradient(145deg, #ff5a63, var(--red) 55%, var(--red-dark));
+          box-shadow: 0 10px 24px -8px rgba(232, 53, 63, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+          transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .glass-card:hover .glass-icon { transform: translateY(-4px) rotate(-6deg) scale(1.08); }
+        .glass-blob {
+          position: absolute;
+          border-radius: 9999px;
+          filter: blur(40px);
+          animation: blobDrift 18s ease-in-out infinite;
+        }
+        @keyframes blobDrift {
+          0%, 100% { transform: translate(0, 0) scale(1); }
+          33% { transform: translate(40px, -30px) scale(1.08); }
+          66% { transform: translate(-30px, 20px) scale(0.95); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .glass-card, .glass-icon { transition: none; }
+          .glass-card:hover { transform: scale(1.03); }
+          .glass-blob { animation: none; }
         }
 
         .scrollbar-hide::-webkit-scrollbar { display: none; }
