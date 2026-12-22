@@ -639,14 +639,52 @@ const Services = () => {
     },
   ];
 
-  const scroll = (dir: 'left' | 'right') => {
-    if (!scrollRef.current) return;
-    const amount = 340;
-    scrollRef.current.scrollBy({
-      left: dir === 'left' ? -amount : amount,
-      behavior: 'smooth',
-    });
+  // Endless rail: cards are rendered twice. Before each move we silently jump by one
+  // full set when needed, so it can keep advancing (or reversing) without a visible rewind.
+  const pausedUntil = useRef(0);
+  const hovering = useRef(false);
+  const inView = useRef(false);
+
+  const metrics = () => {
+    const el = scrollRef.current;
+    const cards = el?.querySelectorAll<HTMLElement>('[data-rail-card]');
+    if (!el || !cards || cards.length < 2) return null;
+    const step = cards[1].offsetLeft - cards[0].offsetLeft;
+    return { el, step, setWidth: step * services.length };
   };
+
+  const go = (dir: 1 | -1) => {
+    const m = metrics();
+    if (!m) return;
+    const { el, step, setWidth } = m;
+    if (dir === 1 && el.scrollLeft >= setWidth - 1) {
+      el.scrollTo({ left: el.scrollLeft - setWidth, behavior: 'instant' });
+    } else if (dir === -1 && el.scrollLeft < step - 1) {
+      el.scrollTo({ left: el.scrollLeft + setWidth, behavior: 'instant' });
+    }
+    el.scrollBy({ left: dir * step, behavior: 'smooth' });
+  };
+
+  const scroll = (dir: 'left' | 'right') => {
+    pausedUntil.current = Date.now() + 4000;
+    go(dir === 'left' ? -1 : 1);
+  };
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = scrollRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => (inView.current = entry.isIntersecting), { threshold: 0.3 });
+    io.observe(el);
+    const id = window.setInterval(() => {
+      if (!inView.current || hovering.current || document.hidden || Date.now() < pausedUntil.current) return;
+      go(1);
+    }, 1000);
+    return () => {
+      window.clearInterval(id);
+      io.disconnect();
+    };
+  }, []);
 
   return (
     <section id="services" className="relative py-20 md:py-28">
@@ -698,6 +736,12 @@ const Services = () => {
       <div
         ref={scrollRef}
         className="overflow-x-auto scrollbar-hide"
+        onMouseEnter={() => (hovering.current = true)}
+        onMouseLeave={() => (hovering.current = false)}
+        onTouchStart={() => (pausedUntil.current = Date.now() + 4000)}
+        onWheel={() => (pausedUntil.current = Date.now() + 4000)}
+        onFocus={() => (hovering.current = true)}
+        onBlur={() => (hovering.current = false)}
         style={{
           scrollSnapType: 'x mandatory',
           // Snap cards to the same inset as the heading, not to the screen edge.
@@ -705,10 +749,14 @@ const Services = () => {
           ['--rail-inset' as string]: 'max(24px, calc((100vw - 1024px) / 2 + 40px))',
         }}
       >
-        <div className="flex gap-5" style={{ width: 'max-content', paddingInline: 'var(--rail-inset)' }}>
-          {services.map((s, i) => (
+        <div className="flex gap-5" style={{ width: 'max-content' }}>
+          {/* Spacers instead of padding: browsers drop end padding in scroll rows. */}
+          <div aria-hidden="true" className="flex-shrink-0" style={{ width: 'calc(var(--rail-inset) - 20px)' }} />
+          {[...services, ...services].map((s, i) => (
             <div
               key={i}
+              data-rail-card
+              aria-hidden={i >= services.length ? true : undefined}
               className="flex-shrink-0 p-8 rounded-3xl"
               style={{
                 width: 'min(85vw, 300px)',
@@ -734,6 +782,7 @@ const Services = () => {
               </p>
             </div>
           ))}
+          <div aria-hidden="true" className="flex-shrink-0" style={{ width: 'calc(var(--rail-inset) - 20px)' }} />
         </div>
       </div>
     </section>
