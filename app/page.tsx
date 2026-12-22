@@ -214,6 +214,107 @@ const Word3D = ({
   </div>
 );
 
+// A real 3D coin: front face, back face and stacked edge discs in 3D space,
+// so tilting shows its actual thickness and hovering flips it to the back.
+const COIN_EDGE_LAYERS = 22;
+const COIN_DEPTH_EM = 0.24; // thickness relative to diameter
+
+const CoinFace = ({ back = false, light }: { back?: boolean; light: { x: number; y: number } }) => (
+  <div
+    className="absolute inset-0 rounded-full flex items-center justify-center"
+    style={{
+      transform: back
+        ? `translateZ(${-COIN_DEPTH_EM}em) rotateY(180deg)`
+        : 'translateZ(0.001em)',
+      background: `radial-gradient(circle at ${light.x}% ${light.y}%, #ff6670 0%, #e8353f 45%, #c8202b 100%)`,
+      boxShadow: 'inset 0 0 0 0.035em rgba(255, 255, 255, 0.18), inset 0 -0.04em 0.08em rgba(120, 10, 18, 0.35)',
+      backfaceVisibility: 'hidden',
+      transformStyle: 'preserve-3d',
+    }}
+  >
+    {/* Raised "?": a few stacked copies give it real height off the face. */}
+    {[0, 1, 2, 3, 4].map((i) => (
+      <span
+        key={i}
+        aria-hidden="true"
+        className="absolute"
+        style={{
+          fontFamily: '"Archivo Black", sans-serif',
+          fontSize: '0.66em',
+          lineHeight: 1,
+          color: i === 4 ? 'var(--pink-bg)' : `rgb(${150 + i * 18}, ${20 + i * 6}, ${30 + i * 6})`,
+          transform: `translateZ(${0.012 + i * 0.012}em)`,
+        }}
+      >
+        ?
+      </span>
+    ))}
+  </div>
+);
+
+const Coin3D = ({ mouse, offsetY, spin }: { mouse: { x: number; y: number }; offsetY: number; spin: number }) => {
+  const rx = 12 + mouse.y * -30;
+  const ry = -20 + mouse.x * 40;
+  const light = { x: 50 - mouse.x * 30, y: 35 - mouse.y * 25 };
+  return (
+    <div
+      className="relative"
+      role="img"
+      aria-label="?"
+      style={{
+        fontSize: 'clamp(64px, 9vw, 130px)',
+        width: '1em',
+        height: '1em',
+        transform: `translateY(calc(-6% + ${offsetY}px)) rotate(${spin}deg)`,
+        willChange: 'transform',
+      }}
+    >
+      {/* Soft ground shadow, outside the 3D stack. */}
+      <div
+        className="absolute rounded-full"
+        style={{
+          left: '10%',
+          right: '10%',
+          bottom: '-14%',
+          height: '22%',
+          background: 'rgba(150, 15, 25, 0.35)',
+          filter: 'blur(14px)',
+          transform: `translateX(${mouse.x * -12}px)`,
+          transition: 'transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1)',
+        }}
+      />
+      <div
+        className="coin3d absolute inset-0"
+        style={{
+          transformStyle: 'preserve-3d',
+          transform: `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg)`,
+          transition: 'transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1)',
+        }}
+      >
+        <div className="coin3d-spin absolute inset-0" style={{ transformStyle: 'preserve-3d' }}>
+          {Array.from({ length: COIN_EDGE_LAYERS }, (_, i) => {
+            const t = i / (COIN_EDGE_LAYERS - 1);
+            // Lighter toward the middle of the rim, darker at the edges: reads as a rounded side.
+            const shade = 1 - Math.abs(t - 0.45) * 0.9;
+            return (
+              <div
+                key={i}
+                className="absolute inset-0 rounded-full"
+                style={{
+                  transform: `translateZ(${-t * COIN_DEPTH_EM}em)`,
+                  background: `rgb(${Math.round(120 + shade * 70)}, ${Math.round(12 + shade * 14)}, ${Math.round(20 + shade * 16)})`,
+                }}
+              />
+            );
+          })}
+          <CoinFace light={light} />
+          <CoinFace back light={{ x: 100 - light.x, y: light.y }} />
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const usePointerTilt = () => {
   const [mouse, setMouse] = useState({ x: 0, y: 0 });
 
@@ -388,30 +489,7 @@ const Hero = ({ scrollY }: { scrollY: number }) => {
           <Reveal delay={0.2}>
             <div className="flex items-center gap-4 md:gap-6 flex-wrap">
               <Word3D text="Brand" mouse={mouse} offsetY={brandY} />
-              <div
-                style={{
-                  transform: `translateY(calc(-6% + ${questionY}px)) perspective(900px) rotateX(${mouse.y * -22}deg) rotateY(${mouse.x * 28}deg) rotate(${scrollY * 0.05}deg)`,
-                  transition: 'transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1)',
-                  willChange: 'transform',
-                }}
-              >
-                <div
-                  className="hero3d-badge rounded-full inline-flex items-center justify-center"
-                  style={{
-                    width: 'clamp(64px, 9vw, 130px)',
-                    height: 'clamp(64px, 9vw, 130px)',
-                    backgroundColor: 'var(--red)',
-                    color: 'var(--pink-bg)',
-                    fontFamily: '"Archivo Black"',
-                    fontSize: 'clamp(42px, 6vw, 88px)',
-                    lineHeight: 1,
-                    boxShadow: `${mouse.x * -14}px ${18 + mouse.y * -10}px 0 #8f0f17, ${mouse.x * -20}px ${30 + mouse.y * -14}px 56px rgba(232, 53, 63, 0.4)`,
-                    transition: 'box-shadow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1)',
-                  }}
-                >
-                  ?
-                </div>
-              </div>
+              <Coin3D mouse={mouse} offsetY={questionY} spin={scrollY * 0.05} />
             </div>
           </Reveal>
 
@@ -1371,11 +1449,11 @@ export default function Page() {
           transform: translateZ(70px) translateY(-0.06em) rotateX(-12deg) scale(1.06);
           color: #ff4a55;
         }
-        .hero3d-badge { transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); cursor: default; }
-        .hero3d-badge:hover { transform: rotateY(360deg) scale(1.08); }
+        .coin3d-spin { transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1); }
+        .coin3d:hover .coin3d-spin { transform: rotateY(360deg); }
         @media (prefers-reduced-motion: reduce) {
-          .hero3d-letter, .hero3d-badge { transition: none; }
-          .hero3d-letter:hover, .hero3d-badge:hover { transform: none; }
+          .hero3d-letter, .coin3d-spin { transition: none; }
+          .hero3d-letter:hover, .coin3d:hover .coin3d-spin { transform: none; }
         }
 
         .scrollbar-hide::-webkit-scrollbar { display: none; }
