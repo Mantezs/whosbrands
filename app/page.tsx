@@ -6,6 +6,7 @@ import { PLANS, DIRECT_DISCOUNT, FASTWORK_PROFILE_URL, INQUIRY_FORM_URL, directP
 import { FAQ } from './lib/faq';
 import { WORKS } from './lib/work';
 import { ARTICLES } from './lib/articles';
+import { REVIEWS, REVIEW_SUMMARY } from './lib/reviews';
 import Link from 'next/link';
 import { CONTACT_EMAIL, INSTAGRAM_URL } from './lib/site';
 
@@ -888,6 +889,116 @@ const Process = () => {
   );
 };
 
+const Stars = ({ rating, size = 18 }: { rating: number; size?: number }) => (
+  <span className="inline-flex gap-0.5" role="img" aria-label={`${rating} out of 5 stars`}>
+    {[0, 1, 2, 3, 4].map((i) => {
+      const fill = Math.max(0, Math.min(1, rating - i));
+      return (
+        <span key={i} className="relative inline-block" style={{ width: size, height: size }}>
+          <Star size={size} style={{ color: 'var(--red)', opacity: 0.25 }} className="absolute inset-0" />
+          <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
+            <Star size={size} style={{ color: 'var(--red)', fill: 'var(--red)' }} />
+          </span>
+        </span>
+      );
+    })}
+  </span>
+);
+
+const formatThaiDate = (d: string) =>
+  new Date(d).toLocaleDateString('th-TH', { year: 'numeric', month: 'short' });
+
+const Reviews = () => {
+  const { rating, count, orders, repeatHires } = REVIEW_SUMMARY;
+  return (
+    <section id="reviews" className="relative py-20 md:py-28 px-6 md:px-10 overflow-hidden" style={{ backgroundColor: 'var(--pink-lt)' }}>
+      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <div className="glass-blob" style={{ width: 460, height: 460, right: '-6%', top: '10%', background: 'radial-gradient(circle, rgba(232, 53, 63, 0.35), transparent 65%)' }} />
+        <div className="glass-blob" style={{ width: 380, height: 380, left: '-4%', bottom: '-10%', background: 'radial-gradient(circle, rgba(248, 167, 174, 0.8), transparent 65%)', animationDelay: '-9s' }} />
+      </div>
+
+      <div className="relative max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-10 lg:gap-14 items-center">
+        <Reveal>
+          <div>
+            <div className="flex items-center gap-3 mb-4">
+              <div style={{ width: 36, height: 2, backgroundColor: 'var(--red)' }} />
+              <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: 'var(--red-dark)' }}>
+                Reviews · รีวิวจากลูกค้า
+              </span>
+            </div>
+            <h2 className="display" style={{ color: 'var(--red)', fontSize: 'clamp(36px, 5vw, 60px)' }}>
+              Don&apos;t take <span className="serif" style={{ fontWeight: 400 }}>our word</span> for it.
+            </h2>
+
+            <div className="mt-8 flex items-end gap-4">
+              <span className="display" style={{ color: 'var(--red)', fontSize: 'clamp(72px, 9vw, 104px)', lineHeight: 0.85 }}>
+                {rating}
+              </span>
+              <div className="pb-1">
+                <Stars rating={rating} size={22} />
+                <p className="thai mt-2 text-sm" style={{ color: 'var(--red-dark)' }}>
+                  คะแนนเฉลี่ยจาก {count} รีวิวบน Fastwork
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-8 flex gap-8">
+              <div>
+                <p className="display text-3xl" style={{ color: 'var(--red)' }}>{orders}</p>
+                <p className="text-xs uppercase tracking-wider font-semibold opacity-70">Orders</p>
+              </div>
+              <div>
+                <p className="display text-3xl" style={{ color: 'var(--red)' }}>{repeatHires}</p>
+                <p className="text-xs uppercase tracking-wider font-semibold opacity-70">Repeat hires</p>
+              </div>
+            </div>
+
+            <a
+              href={FASTWORK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="thai mt-8 inline-flex items-center gap-1.5 font-semibold hover:opacity-70 transition-opacity"
+              style={{ color: 'var(--red-dark)' }}
+            >
+              อ่านรีวิวทั้งหมด {count} รีวิวบน Fastwork <ArrowUpRight size={16} />
+            </a>
+          </div>
+        </Reveal>
+
+        <div className="space-y-5">
+          {REVIEWS.map((r, i) => (
+            <Reveal key={r.name + r.date} delay={0.1 + i * 0.1}>
+              <figure className="glass-card review-card" style={{ height: 'auto' }}>
+                <span className="serif review-quote" aria-hidden="true">&ldquo;</span>
+                <Stars rating={r.rating} />
+                <blockquote className="thai mt-4 text-lg md:text-xl leading-relaxed" style={{ color: 'var(--ink)', fontWeight: 500 }}>
+                  {r.textTh}
+                </blockquote>
+                <p className="mt-2 text-sm italic" style={{ color: 'var(--ink)', opacity: 0.6 }}>
+                  {r.textEn}
+                </p>
+                <figcaption className="mt-5 flex items-center gap-3">
+                  <span
+                    className="inline-flex items-center justify-center w-10 h-10 rounded-full display text-base"
+                    style={{ backgroundColor: 'var(--red)', color: 'var(--pink-bg)' }}
+                    aria-hidden="true"
+                  >
+                    {/^[a-z]/i.test(r.name) ? r.name[0].toUpperCase() : '?'}
+                  </span>
+                  <span>
+                    <span className="thai block font-semibold text-sm" style={{ color: 'var(--red-dark)' }}>{r.name}</span>
+                    <span className="thai block text-xs opacity-60">รีวิวบน Fastwork · {formatThaiDate(r.date)}</span>
+                  </span>
+                </figcaption>
+              </figure>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
 const useCheckout = () => {
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -1507,6 +1618,14 @@ export default function Page() {
         @media (hover: hover) {
           .glass-grid:hover .glass-card:not(:hover) { opacity: 0.6; filter: saturate(0.8); transform: perspective(900px) scale(0.97); }
         }
+        .review-card { padding: 30px 30px 26px; }
+        .review-card:hover { transform: perspective(900px) scale(1.02) translateY(-4px); }
+        .review-quote {
+          position: absolute !important;
+          top: -18px; right: 22px;
+          font-size: 120px; line-height: 1;
+          color: var(--red); opacity: 0.14;
+        }
         .glass-num {
           position: absolute !important;
           top: 18px; right: 24px;
@@ -1553,6 +1672,7 @@ export default function Page() {
         <Services />
         <Portfolio />
         <Process />
+        <Reviews />
         <Pricing />
         <AboutFaq />
         <ArticlesTeaser />
