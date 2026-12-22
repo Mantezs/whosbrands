@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowRight, ArrowUpRight, Check, Sparkles, Star, MessageCircle, Mail, ChevronLeft, ChevronRight } from 'lucide-react';
 import { PLANS, DIRECT_DISCOUNT, FASTWORK_PROFILE_URL, INQUIRY_FORM_URL, directPrice, formatTHB } from './lib/plans';
+import { FAQ } from './lib/faq';
 
 const Instagram = ({ size = 14 }: { size?: number }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -174,6 +175,7 @@ const Header = ({ scrollY }: { scrollY: number }) => {
           <a href="#work" style={{ color: 'var(--ink)' }} className="text-sm font-medium hover:opacity-60 transition-opacity">Work</a>
           <a href="#process" style={{ color: 'var(--ink)' }} className="text-sm font-medium hover:opacity-60 transition-opacity">Process</a>
           <a href="#pricing" style={{ color: 'var(--ink)' }} className="text-sm font-medium hover:opacity-60 transition-opacity">Pricing</a>
+          <a href="#faq" style={{ color: 'var(--ink)' }} className="text-sm font-medium hover:opacity-60 transition-opacity">FAQ</a>
           <a
             href={INQUIRY_FORM_URL}
             target="_blank"
@@ -353,14 +355,14 @@ const Hero = ({ scrollY }: { scrollY: number }) => {
           <Reveal>
             <div className="flex items-center gap-3 mb-4">
               <div style={{ width: 36, height: 2, backgroundColor: 'var(--red)' }} />
-              <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: 'var(--red-dark)' }}>
-                Brand Naming Studio · Bangkok
-              </span>
+              <h1 className="thai text-xs md:text-sm font-semibold tracking-widest uppercase" style={{ color: 'var(--red-dark)' }}>
+                รับคิดชื่อแบรนด์ · ตั้งชื่อแบรนด์ · Brand Naming Studio Bangkok
+              </h1>
             </div>
           </Reveal>
 
           <Reveal delay={0.1}>
-            <h1
+            <div
               className="display"
               style={{
                 color: 'var(--red)',
@@ -371,12 +373,12 @@ const Hero = ({ scrollY }: { scrollY: number }) => {
               }}
             >
               Who&apos;s
-            </h1>
+            </div>
           </Reveal>
 
           <Reveal delay={0.2}>
             <div className="flex items-center gap-4 md:gap-6 flex-wrap">
-              <h1
+              <div
                 className="display"
                 style={{
                   color: 'var(--red)',
@@ -387,7 +389,7 @@ const Hero = ({ scrollY }: { scrollY: number }) => {
                 }}
               >
                 Brand
-              </h1>
+              </div>
               <div
                 style={{
                   transform: `translateY(calc(-6% + ${questionY}px)) rotate(${scrollY * 0.05}deg)`,
@@ -443,7 +445,7 @@ const Hero = ({ scrollY }: { scrollY: number }) => {
                 <span className="serif" style={{ color: 'var(--red)', fontSize: '1.1em' }}>who made this?</span>
               </p>
               <p className="thai mt-3 text-sm md:text-base" style={{ color: 'var(--red-dark)', opacity: 0.85 }}>
-                เราคิดชื่อแบรนด์ที่ทำให้คนต้องหยุดดู จดจำ และอยากรู้จักคุณ
+                เรารับคิดชื่อแบรนด์และตั้งชื่อแบรนด์ ที่ทำให้คนต้องหยุดดู จดจำ และอยากรู้จักคุณ
               </p>
             </div>
           </Reveal>
@@ -523,7 +525,7 @@ const Services = () => {
   const services = [
     {
       title: "Brand Names",
-      titleTh: "คิดชื่อแบรนด์",
+      titleTh: "คิดชื่อแบรนด์ · ตั้งชื่อแบรนด์",
       desc: "Five candidates per project. Each checked for meaning, sound, and ownability.",
       icon: <Sparkles size={24} />,
     },
@@ -691,7 +693,7 @@ const Portfolio = () => {
                 >
                   <img
                     src={brand.img}
-                    alt={brand.name}
+                    alt={`${brand.name} — ตัวอย่างงานตั้งชื่อแบรนด์${brand.categoryTh} โดย Whosbrand`}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     loading="lazy"
                   />
@@ -1056,6 +1058,67 @@ const Pricing = () => {
   );
 };
 
+const AboutFaq = () => {
+  return (
+    <section id="faq" className="relative py-20 md:py-28 px-6 md:px-10" style={{ backgroundColor: 'var(--pink-lt)' }}>
+      <div className="max-w-3xl mx-auto">
+        <Reveal>
+          <div className="flex items-center gap-3 mb-4">
+            <QuestionBadge size={24} />
+            <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: 'var(--red-dark)' }}>
+              About · เกี่ยวกับเรา
+            </span>
+          </div>
+          <h2 className="thai" style={{ color: 'var(--red)', fontSize: 'clamp(28px, 4vw, 44px)', fontWeight: 700, lineHeight: 1.2 }}>
+            รับคิดชื่อแบรนด์ ตั้งชื่อแบรนด์ ให้คนจำได้ตั้งแต่ครั้งแรก
+          </h2>
+          <div className="thai mt-6 space-y-4 text-base md:text-lg leading-relaxed" style={{ color: 'var(--ink)', fontWeight: 400 }}>
+            <p>
+              Whosbrand คือทีมครีเอทีฟในกรุงเทพฯ ที่รับคิดชื่อแบรนด์ ตั้งชื่อสินค้า และตั้งชื่อร้าน
+              ให้ตรงกับคาแรกเตอร์ของธุรกิจ จดจำง่าย มีความหมาย และไม่เหมือนใคร
+              ไม่ว่าจะเป็นแบรนด์อาหาร สกินแคร์ เสื้อผ้า รีสอร์ท หรือสินค้าออนไลน์
+            </p>
+            <p>
+              ทุกโปรเจกต์ตั้งชื่อแบรนด์ คุณจะได้ 5 ชื่อที่คิดมาเพื่อแบรนด์คุณโดยเฉพาะ พร้อมคอนเซ็ปต์
+              ความหมาย และอารมณ์ของแต่ละชื่อ เราเช็กชื่อซ้ำ ชื่อบัญชีโซเชียล และโดเมนให้ก่อน
+              เพื่อให้คุณนำชื่อไปใช้ได้ทันที คิดชื่อได้ทั้งภาษาไทย อังกฤษ และญี่ปุ่น
+            </p>
+            <p>
+              ที่ผ่านมาเราส่งงานไปแล้วกว่า 84 ออเดอร์ ได้คะแนนรีวิวเฉลี่ย 4.8 ดาว และมีลูกค้ากลับมาจ้างซ้ำ 17 ครั้ง
+            </p>
+          </div>
+        </Reveal>
+
+        <Reveal delay={0.1}>
+          <h2 className="thai mt-16 mb-6" style={{ color: 'var(--red)', fontSize: 'clamp(24px, 3vw, 34px)', fontWeight: 700 }}>
+            คำถามที่พบบ่อยเกี่ยวกับการคิดชื่อแบรนด์
+          </h2>
+          <div className="space-y-3">
+            {FAQ.map(({ q, a }) => (
+              <details
+                key={q}
+                className="group rounded-2xl px-6 py-5"
+                style={{ backgroundColor: 'var(--cream)', border: '1.5px solid rgba(232, 53, 63, 0.12)' }}
+              >
+                <summary
+                  className="thai flex items-center justify-between gap-4 cursor-pointer list-none text-base md:text-lg"
+                  style={{ color: 'var(--red-dark)', fontWeight: 600 }}
+                >
+                  <h3>{q}</h3>
+                  <ChevronRight size={20} className="shrink-0 transition-transform group-open:rotate-90" style={{ color: 'var(--red)' }} />
+                </summary>
+                <p className="thai mt-3 text-sm md:text-base leading-relaxed" style={{ color: 'var(--ink)', fontWeight: 400 }}>
+                  {a}
+                </p>
+              </details>
+            ))}
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+};
+
 const FinalCTA = () => {
   return (
     <section className="relative py-24 md:py-36 px-6 md:px-10 overflow-hidden" style={{ backgroundColor: 'var(--pink-bg)' }}>
@@ -1146,7 +1209,7 @@ const Footer = () => {
             <p className="text-sm leading-relaxed opacity-70 max-w-xs">
               Brand naming &amp; strategy studio based in Bangkok.
               <br />
-              <span className="thai">ฮูสแบรนด์</span>
+              <span className="thai">ฮูสแบรนด์ · รับคิดชื่อแบรนด์ ตั้งชื่อแบรนด์</span>
             </p>
           </div>
 
@@ -1269,6 +1332,7 @@ export default function Page() {
         <Portfolio />
         <Process />
         <Pricing />
+        <AboutFaq />
         <FinalCTA />
         <Footer />
       </div>

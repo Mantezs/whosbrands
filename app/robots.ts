@@ -1,11 +1,13 @@
 import { MetadataRoute } from "next";
+import { SITE_URL } from "./lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
       allow: "/",
+      disallow: ["/api/", "/thank-you"],
     },
-    sitemap: "https://whosbrand.work/sitemap.xml",
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }
