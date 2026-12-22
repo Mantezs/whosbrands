@@ -1,26 +1,27 @@
 @import "tailwindcss";
 
+/* Brand theme, shared by every page. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --pink-bg: #ffd1d6;
+  --pink-lt: #ffe5e8;
+  --pink-deep: #f8a7ae;
+  --red: #e8353f;
+  --red-dark: #b8151f;
+  --ink: #1a0a0c;
+  --cream: #fff5f0;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+* { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+html { scroll-behavior: smooth; }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--pink-bg);
+  color: var(--ink);
+  font-family: "Archivo", "Prompt", system-ui, sans-serif;
+  margin: 0;
 }
+
+.thai { font-family: "Prompt", "Archivo", sans-serif; font-weight: 500; }
+.display { font-family: "Archivo Black", sans-serif; font-weight: 900; letter-spacing: -0.03em; line-height: 0.95; }
+.serif { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; }
+
+::selection { background: var(--red); color: var(--pink-bg); }

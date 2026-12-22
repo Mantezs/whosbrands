@@ -4,6 +4,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ArrowRight, ArrowUpRight, Check, Sparkles, Star, MessageCircle, Mail, ChevronLeft, ChevronRight } from 'lucide-react';
 import { PLANS, DIRECT_DISCOUNT, FASTWORK_PROFILE_URL, INQUIRY_FORM_URL, directPrice, formatTHB } from './lib/plans';
 import { FAQ } from './lib/faq';
+import { WORKS } from './lib/work';
+import { ARTICLES } from './lib/articles';
+import Link from 'next/link';
 import { CONTACT_EMAIL, INSTAGRAM_URL } from './lib/site';
 
 const Instagram = ({ size = 14 }: { size?: number }) => (
@@ -15,65 +18,6 @@ const Instagram = ({ size = 14 }: { size?: number }) => (
 );
 
 const FASTWORK_URL = FASTWORK_PROFILE_URL;
-
-const BRANDS = [
-  {
-    name: "Shrimp Happens",
-    category: "Seafood Restaurant",
-    categoryTh: "ร้านอาหารทะเล",
-    story: "A play on 'shit happens'. Turns a mishap into charm for a seafood spot that refuses to take itself too seriously.",
-    img: "https://storage.googleapis.com/fastwork-static/0ad7bf68-f10e-4906-879b-46d811cdfc61.jpg",
-    tag: "F&B",
-  },
-  {
-    name: "SnuggleSquid",
-    category: "Baby Apparel",
-    categoryTh: "เสื้อผ้าเด็ก",
-    story: "Alliterative comfort for baby sleepwear. Squid legs become soft hugs all night long.",
-    img: "https://storage.googleapis.com/fastwork-static/0c90d131-59ea-4136-a0ad-02eca8014c0f.jpg",
-    tag: "Lifestyle",
-  },
-  {
-    name: "Munchy Mood",
-    category: "Snack Brand",
-    categoryTh: "ขนมขบเคี้ยว",
-    story: "Cravings reframed as an emotional state. The name becomes the marketing angle.",
-    img: "https://storage.googleapis.com/fastwork-static/42a69d96-9bdb-4409-84c8-aacce53a71c4.jpg",
-    tag: "CPG",
-  },
-  {
-    name: "ตำลานทอง",
-    category: "Luxury Somtum",
-    categoryTh: "ส้มตำพรีเมียม",
-    story: "Literally 'pound a million gold'. Elevates a street food icon into a fine dining destination.",
-    img: "https://storage.googleapis.com/fastwork-static/83e4a6dd-f756-4198-a842-c46af9ae4196.jpg",
-    tag: "F&B",
-  },
-  {
-    name: "Bye Blem",
-    category: "Skincare",
-    categoryTh: "ดูแลผิว",
-    story: "Compresses 'goodbye blemishes' into a crisp command. Clear promise, clearer name.",
-    img: "https://storage.googleapis.com/fastwork-static/66822bf4-3c57-4f9c-a6c1-288b918596bc.jpg",
-    tag: "Beauty",
-  },
-  {
-    name: "ละไมเล",
-    category: "Beach Resort",
-    categoryTh: "รีสอร์ทริมทะเล",
-    story: "Soft Thai syllables that feel like a sea breeze. Pure atmosphere in a single word.",
-    img: "https://storage.googleapis.com/fastwork-static/768984e4-7c76-479e-ad4c-00a22c8ea614.jpg",
-    tag: "Hospitality",
-  },
-  {
-    name: "Ao no Ma",
-    category: "Matcha Tea",
-    categoryTh: "ชาเขียวมัทฉะ",
-    story: "Japanese for 'the green room'. Minimal, deliberate, tasteful. Fits the ritual of matcha.",
-    img: "https://storage.googleapis.com/fastwork-static/e7f20d2b-439d-41bd-9540-7c628738dbbc.jpg",
-    tag: "F&B",
-  },
-];
 
 const STATS = [
   { value: "84", label: "Orders Delivered", suffix: "" },
@@ -177,6 +121,7 @@ const Header = ({ scrollY }: { scrollY: number }) => {
           <a href="#process" style={{ color: 'var(--ink)' }} className="text-sm font-medium hover:opacity-60 transition-opacity">Process</a>
           <a href="#pricing" style={{ color: 'var(--ink)' }} className="text-sm font-medium hover:opacity-60 transition-opacity">Pricing</a>
           <a href="#faq" style={{ color: 'var(--ink)' }} className="text-sm font-medium hover:opacity-60 transition-opacity">FAQ</a>
+          <Link href="/articles" style={{ color: 'var(--ink)' }} className="text-sm font-medium hover:opacity-60 transition-opacity">Articles</Link>
           <a
             href={INQUIRY_FORM_URL}
             target="_blank"
@@ -676,14 +621,9 @@ const Portfolio = () => {
         </Reveal>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-start">
-          {BRANDS.map((brand, i) => (
-            <Reveal key={i} delay={i * 0.05}>
-              <a
-                href={FASTWORK_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group block"
-              >
+          {WORKS.map((brand, i) => (
+            <Reveal key={brand.slug} delay={i * 0.05}>
+              <Link href={`/work/${brand.slug}`} className="group block">
                 <div
                   className="relative overflow-hidden rounded-3xl"
                   style={{
@@ -738,7 +678,7 @@ const Portfolio = () => {
                     className="transition-transform group-hover:rotate-45 shrink-0 mt-1"
                   />
                 </div>
-              </a>
+              </Link>
             </Reveal>
           ))}
         </div>
@@ -1120,6 +1060,51 @@ const AboutFaq = () => {
   );
 };
 
+const ArticlesTeaser = () => {
+  return (
+    <section className="relative py-20 md:py-24 px-6 md:px-10">
+      <div className="max-w-5xl mx-auto">
+        <Reveal>
+          <div className="flex items-end justify-between flex-wrap gap-4 mb-10">
+            <div>
+              <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: 'var(--red-dark)' }}>
+                Articles · บทความ
+              </span>
+              <h2 className="thai mt-3" style={{ color: 'var(--red)', fontSize: 'clamp(26px, 3.5vw, 40px)', fontWeight: 700 }}>
+                เคล็ดลับการตั้งชื่อแบรนด์
+              </h2>
+            </div>
+            <Link href="/articles" className="thai inline-flex items-center gap-1 font-semibold hover:opacity-70" style={{ color: 'var(--red-dark)' }}>
+              ดูบทความทั้งหมด <ArrowRight size={16} />
+            </Link>
+          </div>
+        </Reveal>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {ARTICLES.map((a, i) => (
+            <Reveal key={a.slug} delay={i * 0.05} className="h-full">
+              <Link
+                href={`/articles/${a.slug}`}
+                className="group block h-full p-7 rounded-3xl transition-transform hover:scale-[1.02]"
+                style={{ backgroundColor: 'var(--cream)', border: '1.5px solid rgba(232, 53, 63, 0.12)' }}
+              >
+                <h3 className="thai text-lg md:text-xl" style={{ color: 'var(--red)', fontWeight: 700, lineHeight: 1.35 }}>
+                  {a.title}
+                </h3>
+                <p className="thai mt-3 text-sm leading-relaxed" style={{ color: 'var(--ink)', fontWeight: 400 }}>
+                  {a.description}
+                </p>
+                <span className="thai mt-4 inline-flex items-center gap-1 text-sm font-semibold" style={{ color: 'var(--red-dark)' }}>
+                  อ่านต่อ <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+                </span>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
 const FinalCTA = () => {
   return (
     <section className="relative py-24 md:py-36 px-6 md:px-10 overflow-hidden" style={{ backgroundColor: 'var(--pink-bg)' }}>
@@ -1272,8 +1257,6 @@ export default function Page() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Archivo+Black&family=Instrument+Serif:ital@0;1&family=Prompt:wght@300;400;500;600;700&display=swap');
-
         :root {
           --pink-bg: #ffd1d6;
           --pink-lt: #ffe5e8;
@@ -1339,6 +1322,7 @@ export default function Page() {
         <Process />
         <Pricing />
         <AboutFaq />
+        <ArticlesTeaser />
         <FinalCTA />
         <Footer />
       </div>

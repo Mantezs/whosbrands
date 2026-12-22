@@ -1,13 +1,22 @@
 import { MetadataRoute } from "next";
 import { SITE_URL } from "./lib/site";
+import { WORKS } from "./lib/work";
+import { ARTICLES } from "./lib/articles";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    {
-      url: SITE_URL,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1,
-    },
+    { url: SITE_URL, lastModified: new Date(), changeFrequency: "monthly", priority: 1 },
+    { url: `${SITE_URL}/articles`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
+    ...ARTICLES.map((a) => ({
+      url: `${SITE_URL}/articles/${a.slug}`,
+      lastModified: new Date(a.published),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+    ...WORKS.map((w) => ({
+      url: `${SITE_URL}/work/${w.slug}`,
+      changeFrequency: "yearly" as const,
+      priority: 0.6,
+    })),
   ];
 }
