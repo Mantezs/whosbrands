@@ -23,7 +23,7 @@ export const WORKS: Work[] = [
     category: "Seafood Restaurant",
     categoryTh: "ร้านอาหารทะเล",
     tag: "F&B",
-    img: "https://storage.googleapis.com/fastwork-static/0ad7bf68-f10e-4906-879b-46d811cdfc61.jpg",
+    img: "/work/shrimp-happens.jpg",
     story: "A play on 'shit happens'. Turns a mishap into charm for a seafood spot that refuses to take itself too seriously.",
     keywordTh: "ตั้งชื่อร้านอาหารทะเล",
     overviewTh:
@@ -61,7 +61,7 @@ export const WORKS: Work[] = [
     category: "Snack Brand",
     categoryTh: "ขนมขบเคี้ยว",
     tag: "CPG",
-    img: "https://storage.googleapis.com/fastwork-static/42a69d96-9bdb-4409-84c8-aacce53a71c4.jpg",
+    img: "/work/munchy-mood.webp",
     story: "Cravings reframed as an emotional state. The name becomes the marketing angle.",
     keywordTh: "ตั้งชื่อแบรนด์ขนม",
     overviewTh:
@@ -75,12 +75,31 @@ export const WORKS: Work[] = [
     ],
   },
   {
+    slug: "mellowding",
+    name: "Mellowding",
+    category: "Pudding Dessert",
+    categoryTh: "ขนมพุดดิ้ง",
+    tag: "Dessert",
+    img: "/work/mellowding.jpg",
+    story: "Mellow meets pudding. A soft, wobbly name that tastes like caramel before the first spoonful.",
+    keywordTh: "ตั้งชื่อแบรนด์ขนมหวาน",
+    overviewTh:
+      "แบรนด์พุดดิ้งคาราเมลที่อยากให้คนรู้สึกถึงความนุ่ม ละมุน และความสุขเล็กๆ ตั้งแต่ได้ยินชื่อ ชื่อต้องน่ารัก จำง่าย และเข้ากับขนมหวานที่กินแล้วรู้สึกผ่อนคลาย",
+    ideaTh:
+      "เรารวมคำว่า “Mellow” ที่แปลว่านุ่มนวล ละมุน ผ่อนคลาย เข้ากับ “Pudding” จนกลายเป็น “Mellowding” คำใหม่ที่ฟังแล้วนึกถึงเนื้อพุดดิ้งที่นุ่มดุ๊กดิ๊ก ส่วนท้าย “-ding” ยังคงเสียงของพุดดิ้งไว้ ทำให้คนเดาได้ทันทีว่าขายอะไร",
+    whyTh: [
+      "เป็นคำที่แต่งขึ้นใหม่ ไม่ซ้ำใคร ใช้เป็นชื่อบัญชีโซเชียลและโดเมนได้ง่าย",
+      "ยังมีเสียง “-ding” จากพุดดิ้ง บอกประเภทสินค้าได้โดยไม่ต้องอธิบาย",
+      "คำว่า Mellow สื่อความนุ่มละมุน ตรงกับเนื้อสัมผัสและความรู้สึกของขนม",
+    ],
+  },
+  {
     slug: "tam-lan-thong",
     name: "ตำลานทอง",
     category: "Luxury Somtum",
     categoryTh: "ส้มตำพรีเมียม",
     tag: "F&B",
-    img: "https://storage.googleapis.com/fastwork-static/83e4a6dd-f756-4198-a842-c46af9ae4196.jpg",
+    img: "/work/tam-lan-thong.webp",
     story: "Literally 'pound a million gold'. Elevates a street food icon into a fine dining destination.",
     keywordTh: "ตั้งชื่อร้านส้มตำ",
     overviewTh:
@@ -99,7 +118,7 @@ export const WORKS: Work[] = [
     category: "Skincare",
     categoryTh: "ดูแลผิว",
     tag: "Beauty",
-    img: "https://storage.googleapis.com/fastwork-static/66822bf4-3c57-4f9c-a6c1-288b918596bc.jpg",
+    img: "/work/bye-blem.webp",
     story: "Compresses 'goodbye blemishes' into a crisp command. Clear promise, clearer name.",
     keywordTh: "ตั้งชื่อแบรนด์สกินแคร์",
     overviewTh:
@@ -118,7 +137,7 @@ export const WORKS: Work[] = [
     category: "Beach Resort",
     categoryTh: "รีสอร์ทริมทะเล",
     tag: "Hospitality",
-    img: "https://storage.googleapis.com/fastwork-static/768984e4-7c76-479e-ad4c-00a22c8ea614.jpg",
+    img: "/work/la-mai-le.webp",
     story: "Soft Thai syllables that feel like a sea breeze. Pure atmosphere in a single word.",
     keywordTh: "ตั้งชื่อรีสอร์ท",
     overviewTh:

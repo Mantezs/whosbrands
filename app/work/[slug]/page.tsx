@@ -32,6 +32,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
   const others = WORKS.filter((w) => w.slug !== work.slug).slice(0, 3);
   const articles = ARTICLES.filter((a) => a.related?.includes(work.slug));
   const url = `${SITE_URL}/work/${work.slug}`;
+  const imageUrl = work.img.startsWith("http") ? work.img : `${SITE_URL}${work.img}`;
 
   const jsonLd = [
     {
@@ -40,7 +41,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
       name: work.name,
       headline: `${work.name} — ${work.keywordTh}`,
       description: work.ideaTh,
-      image: work.img,
+      image: imageUrl,
       url,
       inLanguage: "th",
       creator: { "@id": `${SITE_URL}/#business` },
