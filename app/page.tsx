@@ -649,7 +649,7 @@ const Services = () => {
   };
 
   return (
-    <section className="relative py-20 md:py-28">
+    <section id="services" className="relative py-20 md:py-28">
       <div className="max-w-5xl mx-auto px-6 md:px-10">
         <Reveal>
           <div className="flex items-end justify-between flex-wrap gap-6 mb-12">
@@ -698,9 +698,14 @@ const Services = () => {
       <div
         ref={scrollRef}
         className="overflow-x-auto scrollbar-hide"
-        style={{ scrollSnapType: 'x mandatory' }}
+        style={{
+          scrollSnapType: 'x mandatory',
+          // Snap cards to the same inset as the heading, not to the screen edge.
+          scrollPaddingInline: 'var(--rail-inset)',
+          ['--rail-inset' as string]: 'max(24px, calc((100vw - 1024px) / 2 + 40px))',
+        }}
       >
-        <div className="flex gap-5" style={{ width: 'max-content', paddingLeft: 'max(24px, calc((100vw - 1024px) / 2 + 40px))', paddingRight: 'max(24px, calc((100vw - 1024px) / 2 + 40px))' }}>
+        <div className="flex gap-5" style={{ width: 'max-content', paddingInline: 'var(--rail-inset)' }}>
           {services.map((s, i) => (
             <div
               key={i}
