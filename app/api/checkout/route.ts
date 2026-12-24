@@ -2,7 +2,14 @@ import { directPrice, getPlan } from "../../lib/plans";
 import { getStripe } from "../../lib/stripe";
 
 export async function POST(request: Request) {
-  const { planId } = await request.json().catch(() => ({}));
+  // Browsers won't send JSON cross-site without permission we never give, so this
+  // stops other websites from opening checkouts through their visitors.
+  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+    return Response.json({ error: "Expected JSON" }, { status: 415 });
+  }
+
+  const body = await request.json().catch(() => null);
+  const planId = body?.planId;
   const plan = typeof planId === "string" ? getPlan(planId) : undefined;
   if (!plan) return Response.json({ error: "Unknown plan" }, { status: 400 });
 
