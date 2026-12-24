@@ -1,8 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SITE_URL, CONTACT_EMAIL, INSTAGRAM_URL } from "./lib/site";
 import { FASTWORK_PROFILE_URL } from "./lib/plans";
 import { faqJsonLd, offersJsonLd } from "./lib/faq";
+import Effects from "./components/Effects";
+import Footer from "./components/Footer";
+import Header from "./components/Header";
 
 const TITLE = "รับคิดชื่อแบรนด์ ตั้งชื่อแบรนด์ ส่งงานใน 4 วัน | Whosbrand";
 const DESCRIPTION =
@@ -105,26 +108,40 @@ const businessJsonLd = {
   sameAs: [FASTWORK_PROFILE_URL, INSTAGRAM_URL],
 };
 
+export const viewport: Viewport = { themeColor: "#ffffff" };
+
+// Before first paint: apply the saved theme; let CSS know scripts run, so scroll
+// reveals only hide content that something will reveal again; and turn motion on
+// unless the system asks for less of it (the visitor's own choice wins).
+const bootScript = `(function(d,t,m){d.classList.add('js');try{t=localStorage.getItem('theme');m=localStorage.getItem('motion')}catch(e){}if(t)d.dataset.theme=t;if(m?m==='on':!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion')})(document.documentElement)`;
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="th">
+    <html lang="th" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Archivo+Black&family=Instrument+Serif:ital@0;1&family=Prompt:wght@300;400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Archivo+Black&display=swap"
         />
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify([businessJsonLd, faqJsonLd]) }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <Header />
+        <main>{children}</main>
+        <Footer />
+        <Effects />
+      </body>
     </html>
   );
 }
