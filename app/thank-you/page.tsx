@@ -17,6 +17,9 @@ async function loadSession(sessionId: string | undefined) {
   }
 }
 
+// Anyone holding this page's link can open it, so never show the full address.
+const maskEmail = (email?: string | null) => email?.replace(/^(.).*(?=@)/, "$1•••");
+
 export default async function ThankYou({
   searchParams,
 }: {
@@ -26,7 +29,7 @@ export default async function ThankYou({
   const session = await loadSession(typeof session_id === "string" ? session_id : undefined);
   const paid = session?.payment_status === "paid";
   const plan = session?.metadata?.plan_id ? getPlan(session.metadata.plan_id) : undefined;
-  const email = session?.customer_details?.email;
+  const email = maskEmail(session?.customer_details?.email);
 
   return (
     <div className="doc thanks">
