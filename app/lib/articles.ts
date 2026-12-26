@@ -29,6 +29,8 @@ export type Article = {
   faq?: { q: string; a: string }[];
   /** Share image, 1200 x 630. */
   og?: string;
+  /** Preview picture in article lists, 800 x 500, no title in it. */
+  thumb?: string;
   /** Last real change to the text, YYYY-MM-DD. */
   updated?: string;
   /** Research the article relies on. */
@@ -47,6 +49,7 @@ const GUIDES: Article[] = [
     related: ["shrimp-happens", "bye-blem", "mellowding"],
     updated: "2026-12-26",
     og: "/og/how-to-name-a-brand.jpg",
+    thumb: "/thumb/how-to-name-a-brand.webp",
     answer: "เริ่มจากกำหนดความรู้สึกของแบรนด์และรู้จักลูกค้า เลือกแนวชื่อ คิดให้ได้ 30 ถึง 50 ชื่อแล้วคัดเหลือ 5 ถึง 10 ชื่อ จากนั้นทดสอบการออกเสียง เช็กชื่อซ้ำ และลองใช้ในสถานการณ์จริงก่อนตัดสินใจ",
     body: [
       {
@@ -121,6 +124,7 @@ const GUIDES: Article[] = [
     related: ["bye-blem", "snugglesquid"],
     updated: "2026-12-26",
     og: "/og/check-brand-name-availability.jpg",
+    thumb: "/thumb/check-brand-name-availability.webp",
     answer: "เช็ก 5 จุดก่อนใช้ชื่อจริง คือ เครื่องหมายการค้า ชื่อนิติบุคคล โดเมน ชื่อบัญชีโซเชียล และ Google กับร้านค้าออนไลน์ จุดที่สำคัญที่สุดคือเครื่องหมายการค้า และต้องค้นชื่อที่คล้ายกันด้วย ไม่ใช่แค่ชื่อที่ตรงกัน",
     body: [
       {
@@ -183,6 +187,7 @@ const GUIDES: Article[] = [
     related: ["la-mai-le", "tam-lan-thong", "ao-no-ma"],
     updated: "2026-12-26",
     og: "/og/thai-or-english-brand-name.jpg",
+    thumb: "/thumb/thai-or-english-brand-name.webp",
     answer: "ไม่มีภาษาไหนดีกว่าเสมอ ชื่อไทยใกล้ชิดและจำง่ายสำหรับคนไทย ส่วนชื่ออังกฤษใช้ได้กว้างและเข้ากับโดเมนง่ายกว่า ให้เลือกจากว่าลูกค้าเป็นใครและคุณขายที่ไหน",
     body: [
       {

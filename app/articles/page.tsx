@@ -26,6 +26,7 @@ export default function ArticlesIndex() {
         {getArticles().map((a) => (
           <li key={a.slug}>
             <Link href={`/articles/${a.slug}`} data-cursor="Read">
+              {a.thumb && <img className="thumb" src={a.thumb} alt="" width={800} height={500} loading="lazy" />}
               <div>
                 <p className="label muted">{formatDate(a.published)} · อ่าน {a.readMinutes} นาที</p>
                 <h2 className="h3"><span className="liquid">{a.title}</span></h2>
