@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SITE_URL, CONTACT_EMAIL, INSTAGRAM_URL } from "./lib/site";
 import { FASTWORK_PROFILE_URL } from "./lib/plans";
-import { faqJsonLd, offersJsonLd } from "./lib/faq";
+import { offersJsonLd } from "./lib/faq";
 import Effects from "./components/Effects";
 import Footer from "./components/Footer";
 import Header from "./components/Header";
@@ -133,7 +133,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify([businessJsonLd, faqJsonLd]) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(businessJsonLd) }}
         />
       </head>
       <body>

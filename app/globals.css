@@ -403,6 +403,8 @@ a:hover .liquid { color: var(--accent-ink); }
 .crumbs a:hover, .links a:hover { color: var(--accent-ink); }
 .checks li:first-child { border-top: 0; padding-top: 0; }
 .doc .posts { margin: 40px 0 64px; border-top: 1px solid var(--line); }
+.answer { max-width: 68ch; margin: 28px auto 0; padding: 18px 20px; border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0; background: var(--card); font-size: 17px; line-height: 1.7; }
+.answer b { display: block; font-size: 14px; color: var(--accent-ink); }
 .reel-video { width: min(100%, 340px); margin: 40px auto 0; }
 .reel-video video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 20px; background: var(--card); }
 .reel-video figcaption { margin-top: 10px; text-align: center; }

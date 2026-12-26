@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/articles`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
     ...getArticles().map((a) => ({
       url: `${SITE_URL}/articles/${a.slug}`,
-      lastModified: new Date(a.published),
+      lastModified: new Date(a.updated ?? a.releaseAt ?? a.published),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
