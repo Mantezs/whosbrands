@@ -25,6 +25,7 @@ also gets an article on this site, with the video in it.
    - `sources`: link the study itself (DOI, PubMed, JSTOR), not a blog. Name the authors, year and numbers in the text.
      Look for replications or limits and mention them.
    - `og`: a 1200 x 630 share image in `public/og/<slug>.jpg`.
+   - `thumb`: an 800 x 500 picture for the lists, in `public/thumb/<slug>.webp`. Art only, no title.
    - `updated`: set it only when the text really changes.
    - Say something only a naming studio would know (our own names, how we test). Don't repeat generic tips.
    - Not worth doing: keyword stuffing, llms.txt for Google, bought links, link swaps, or fake mentions.

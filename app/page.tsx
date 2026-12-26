@@ -399,6 +399,7 @@ const ArticlesTeaser = () => (
       {getArticles().slice(0, 3).map((a) => (
         <li key={a.slug}>
           <Link href={`/articles/${a.slug}`} data-cursor="Read">
+            {a.thumb && <img className="thumb" src={a.thumb} alt="" width={800} height={500} loading="lazy" />}
             <span className="label muted">อ่าน {a.readMinutes} นาที</span>
             <h3 className="h2"><span className="liquid">{a.title}</span></h3>
             <p className="muted">{a.description}</p>

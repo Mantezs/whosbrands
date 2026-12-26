@@ -20,6 +20,7 @@ export const VIDEO_ARTICLES: Article[] = [
     related: ["mellowding", "munchy-mood"],
     video: { src: reel("6b2e0c9a1f019993af95875e"), poster: "/video/frish-frosh.webp", seconds: 39.5, instagram: "https://www.instagram.com/reel/DhXIaT2vCLn/" },
     og: "/og/brand-name-sound.jpg",
+    thumb: "/thumb/brand-name-sound.webp",
     answer: "มีผล งานวิจัยพบว่าเสียงสระในชื่อทำให้คนคาดหวังกับสินค้าต่างกัน เสียง โอ และ ออ มักฟังดูเข้มข้นและหนักแน่น ส่วนเสียง อี และ อิ มักฟังดูเบา เล็ก และเร็ว แต่เป็นแค่แนวโน้ม จึงควรทดสอบกับลูกค้าของคุณเองด้วย",
     faq: [
       { q: "เสียงของชื่อแบรนด์สำคัญกว่าความหมายไหม?", a: "ไม่จำเป็น เสียงเป็นตัวช่วยเสริม ถ้าความหมายของชื่อไม่เข้ากับสินค้า เสียงที่ดีก็ช่วยได้ไม่มาก ควรเลือกชื่อที่ทั้งความหมายและเสียงไปทางเดียวกัน" },
@@ -69,6 +70,7 @@ export const VIDEO_ARTICLES: Article[] = [
     related: ["shrimp-happens", "mellowding", "snugglesquid"],
     video: { src: reel("6b2e0d8f1f019993af95883f"), poster: "/video/four-formulas.webp", seconds: 37.5, instagram: "https://www.instagram.com/reel/DhZUt94ytqH/" },
     og: "/og/brand-name-formulas.jpg",
+    thumb: "/thumb/brand-name-formulas.webp",
     answer: "4 สูตรตั้งชื่อแบรนด์ที่เริ่มได้ทันทีคือ จับสองคำมาชนกัน เล่นคำพ้องเสียง จับคู่คำที่ขัดกัน และตั้งเป็นประโยค ลองเขียนสูตรละ 10 ชื่อก่อน แล้วค่อยคัดชื่อที่ลูกค้าเข้าใจ สะกดถูก และยังไม่มีคนใช้",
     faq: [
       { q: "สูตรไหนเหมาะกับธุรกิจเปิดใหม่ที่สุด?", a: "ถ้าอยากให้คนรู้ทันทีว่าขายอะไร ให้เริ่มจากสูตรจับสองคำมาชนกัน เพราะใส่คำที่บอกสินค้าไว้ในชื่อได้เลย" },
@@ -108,6 +110,7 @@ export const VIDEO_ARTICLES: Article[] = [
     related: ["la-mai-le", "tam-lan-thong", "bye-blem"],
     video: { src: reel("6b2f305e7a06cb8c3980db63"), poster: "/video/thai-or-english.webp", seconds: 36 },
     og: "/og/thai-name-in-english-spelling.jpg",
+    thumb: "/thumb/thai-name-in-english-spelling.webp",
     answer: "เลือกตัวสะกดภาษาอังกฤษแบบที่คนพิมพ์ตามเสียงบ่อยที่สุด เช็กว่าโดเมนและชื่อบัญชีโซเชียลยังว่าง แล้วใช้แบบเดียวกันทุกที่ ถ้าสะกดหลายแบบ ลูกค้าที่ค้นหาอาจหาคุณไม่เจอ",
     faq: [
       { q: "ต้องสะกดตามหลักราชบัณฑิตไหม?", a: "สำหรับชื่อแบรนด์ไม่จำเป็น สิ่งที่สำคัญกว่าคือลูกค้าพิมพ์ตามเสียงแล้วหาเจอ และคุณใช้แบบเดียวกันทุกช่องทาง" },
@@ -154,6 +157,7 @@ export const VIDEO_ARTICLES: Article[] = [
     related: ["shrimp-happens", "bye-blem"],
     video: { src: reel("6b2f30601d8c8e1d2d318ffa"), poster: "/video/shrimp-happens.webp", seconds: 39.2 },
     og: "/og/wordplay-brand-names.jpg",
+    thumb: "/thumb/wordplay-brand-names.webp",
     answer: "ชื่อที่เล่นคำทำให้คนหยุดคิดเพื่อเข้าใจมุก จึงจำได้ง่ายขึ้น งานวิจัยจากโฆษณาทีวี 480 แบรนด์พบว่าผลนี้ชัดกับแบรนด์ที่คนยังไม่ค่อยรู้จัก แต่มุกที่ดีต้องบอกได้ว่าขายอะไร และเข้าใจได้โดยไม่ต้องอธิบาย",
     faq: [
       { q: "ชื่อร้านเล่นคำดูไม่น่าเชื่อถือไหม?", a: "ขึ้นกับประเภทธุรกิจ ร้านอาหาร ขนม และของใช้ในชีวิตประจำวันเล่นคำได้สบาย แต่ธุรกิจที่ลูกค้าต้องการความจริงจังมาก เช่น กฎหมายหรือการแพทย์ ควรระวัง" },
@@ -199,6 +203,7 @@ export const VIDEO_ARTICLES: Article[] = [
     related: ["munchy-mood", "ao-no-ma"],
     video: { src: reel("6b2f30637a06cb8c3980db69"), poster: "/video/how-many-names.webp", seconds: 37.4 },
     og: "/og/how-many-brand-names-to-brainstorm.jpg",
+    thumb: "/thumb/how-many-brand-names-to-brainstorm.webp",
     answer: "แนะนำให้คิดอย่างน้อย 30 ถึง 50 ชื่อก่อนเลือก เพราะชื่อแรกๆ ที่นึกออกมักซ้ำกับคนอื่น จากนั้นคัดเหลือ 5 ถึง 10 ชื่อ แล้วทดสอบการอ่าน การสะกด และเช็กชื่อซ้ำก่อนตัดสินใจ",
     faq: [
       { q: "ใช้เวลาคิดชื่อแบรนด์นานแค่ไหน?", a: "ถ้าทำเอง ลองแบ่งเป็นรอบสั้นๆ รอบละ 20 นาที สองถึงสามวัน จะได้ชื่อหลากหลายกว่านั่งคิดรวดเดียว ถ้าให้ Whosbrand คิด เราส่งงานใน 4 วัน" },
@@ -243,6 +248,7 @@ export const VIDEO_ARTICLES: Article[] = [
     related: ["bye-blem", "mellowding"],
     video: { src: reel("6b2f30656744d51de745f55a"), poster: "/video/purrtein.webp", seconds: 39 },
     og: "/og/descriptive-brand-names.jpg",
+    thumb: "/thumb/descriptive-brand-names.webp",
     answer: "ดีถ้าคุณขายเรื่องเดียวชัดเจน งานวิจัยพบว่าชื่อที่สื่อประโยชน์ช่วยให้คนจำจุดเด่นนั้นได้ดีขึ้น แต่จะจำจุดเด่นเรื่องอื่นที่โฆษณาทีหลังได้น้อยลง ถ้าจะขยายไปหลายหมวด ควรเลือกชื่อที่กว้างกว่า",
     faq: [
       { q: "ชื่อที่บอกตรงๆ จดเครื่องหมายการค้าได้ไหม?", a: "คำที่บอกลักษณะสินค้าตรงๆ มักจดยากกว่าคำที่แต่งขึ้นใหม่ ควรปรึกษาผู้เชี่ยวชาญด้านเครื่องหมายการค้าก่อนลงทุน ข้อมูลนี้ไม่ใช่คำแนะนำทางกฎหมาย" },
@@ -283,6 +289,7 @@ export const VIDEO_ARTICLES: Article[] = [
     related: ["tam-lan-thong", "shrimp-happens"],
     video: { src: reel("6b2f30676744d51de745f55d"), poster: "/video/hard-to-read.webp", seconds: 38.4 },
     og: "/og/easy-to-read-brand-names.jpg",
+    thumb: "/thumb/easy-to-read-brand-names.webp",
     answer: "งานวิจัยพบว่าคนรู้สึกว่าของที่ชื่ออ่านยากมีความเสี่ยงมากกว่า เพราะรู้สึกไม่คุ้น การทดลองใช้ชื่อสารเติมแต่งอาหารและเครื่องเล่น ไม่ใช่ชื่อร้าน แต่ชื่อที่อ่านออกในครั้งเดียวก็ปลอดภัยกว่าสำหรับธุรกิจใหม่",
     faq: [
       { q: "ชื่อแบรนด์ควรยาวกี่พยางค์?", a: "ไม่มีจำนวนตายตัว แต่ชื่อสั้นมักพูดและพิมพ์ง่ายกว่า ให้ใช้การทดสอบอ่านออกเสียงครั้งเดียวเป็นตัวตัดสินแทนการนับพยางค์" },
@@ -328,6 +335,7 @@ export const VIDEO_ARTICLES: Article[] = [
     related: ["bye-blem", "mellowding"],
     video: { src: reel("6b2f306a7a06cb8c3980db71"), poster: "/video/stewdio.webp", seconds: 40.1 },
     og: "/og/unusual-spelling-brand-names.jpg",
+    thumb: "/thumb/unusual-spelling-brand-names.webp",
     answer: "โดยทั่วไปไม่แนะนำสำหรับแบรนด์ใหม่ งานวิจัยปี 2023 พบว่าคนเลือกแบรนด์ที่ไม่รู้จักน้อยลงเมื่อสะกดแปลก เพราะรู้สึกว่าเป็นลูกเล่นการตลาด แต่ถ้าตัวสะกดมีเหตุผลที่จริงใจ ผลเสียนี้จะหายไป",
     faq: [
       { q: "สะกดแปลกช่วยให้คนจำได้ดีขึ้นไหม?", a: "อาจช่วยเรื่องความจำ แต่จำได้กับอยากซื้อเป็นคนละเรื่อง งานวิจัยปี 2023 วัดการเลือกแบรนด์ และพบว่าแบรนด์ใหม่ที่สะกดแปลกเสียเปรียบ" },
@@ -368,6 +376,7 @@ export const VIDEO_ARTICLES: Article[] = [
     related: ["bye-blem", "ao-no-ma"],
     video: { src: reel("6b2f306c514d5c2662e41c70"), poster: "/video/moisterious.webp", seconds: 37.1 },
     og: "/og/curious-brand-names.jpg",
+    thumb: "/thumb/curious-brand-names.webp",
     answer: "เพราะเมื่อชื่อไม่บอกตรงๆ คนจะพยายามหาเหตุผลเองว่าทำไมถึงชื่อนี้ และมักคิดในทางที่ดี งานวิจัยปี 2005 พบผลนี้กับชื่อสีและชื่อรส โดยได้ผลเมื่อคนเห็นชื่อก่อนเห็นของจริง ชื่อแบรนด์จึงควรชวนสงสัยแต่ยังพอเดาได้ว่าขายอะไร",
     faq: [
       { q: "ชื่อชวนสงสัยต่างจากชื่อที่งงยังไง?", a: "ชื่อชวนสงสัยยังมีคำใบ้ให้เดา ส่วนชื่อที่งงไม่มีอะไรให้จับเลย ถ้าให้คน 5 คนเดาแล้วไม่มีใครใกล้เคียง ควรเพิ่มคำใบ้" },

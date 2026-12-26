@@ -133,6 +133,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         โดยทีม Whosbrand · {formatDate(article.published)} · อ่าน {article.readMinutes} นาที
       </p>
 
+      <div className={video ? "with-video" : undefined}>
       {answer && <p className="answer"><b>คำตอบสั้นๆ</b>{answer}</p>}
 
       {video && (
@@ -174,6 +175,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         )}
         <p className="label muted">นำข้อมูลจากบทความนี้ไปอ้างอิงได้ โดยใส่ลิงก์กลับมาที่หน้านี้</p>
       </div>
+      </div>
 
       {related.length > 0 && (
         <section>
@@ -196,8 +198,15 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
       <section className="about">
         <h2 className="h3">บทความอื่นๆ</h2>
-        <ul className="links">
-          {others.map((a) => <li key={a.slug}><Link href={`/articles/${a.slug}`}>{a.title} →</Link></li>)}
+        <ul className="more-posts">
+          {others.map((a) => (
+            <li key={a.slug}>
+              <Link href={`/articles/${a.slug}`}>
+                {a.thumb && <img className="thumb" src={a.thumb} alt="" width={800} height={500} loading="lazy" />}
+                <span className="liquid">{a.title}</span>
+              </Link>
+            </li>
+          ))}
         </ul>
       </section>
     </article>
