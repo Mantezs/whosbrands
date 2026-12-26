@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs, CtaBox } from "../components/Subpage";
-import { ARTICLES } from "../lib/articles";
+import { getArticles } from "../lib/articles";
+
+// Articles made with a reel appear by themselves at their release time.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "บทความเรื่องการตั้งชื่อแบรนด์และสร้างแบรนด์",
@@ -20,7 +23,7 @@ export default function ArticlesIndex() {
       <h1 className="h1">บทความเรื่องการตั้งชื่อแบรนด์</h1>
       <p className="lede">แนวคิดและเคล็ดลับจากทีมคิดชื่อแบรนด์ Whosbrand</p>
       <ul className="posts">
-        {ARTICLES.map((a) => (
+        {getArticles().map((a) => (
           <li key={a.slug}>
             <Link href={`/articles/${a.slug}`} data-cursor="Read">
               <div>

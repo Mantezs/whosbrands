@@ -3,7 +3,7 @@ import { Check, Compass, Sparkles, Star, User } from "lucide-react";
 import { PLANS, DIRECT_DISCOUNT, FASTWORK_PROFILE_URL, INQUIRY_FORM_URL, directPrice, formatTHB } from "./lib/plans";
 import { FAQ } from "./lib/faq";
 import { WORKS } from "./lib/work";
-import { ARTICLES } from "./lib/articles";
+import { getArticles } from "./lib/articles";
 import { REVIEWS, REVIEW_SUMMARY } from "./lib/reviews";
 import BuyButton from "./components/BuyButton";
 import Hero from "./components/Hero";
@@ -396,7 +396,7 @@ const ArticlesTeaser = () => (
       <h2 className="h1 wide"><Words text="เคล็ดลับการตั้งชื่อแบรนด์" /></h2>
     </div>
     <ul className="cards">
-      {ARTICLES.map((a) => (
+      {getArticles().slice(0, 3).map((a) => (
         <li key={a.slug}>
           <Link href={`/articles/${a.slug}`} data-cursor="Read">
             <span className="label muted">อ่าน {a.readMinutes} นาที</span>
@@ -410,6 +410,9 @@ const ArticlesTeaser = () => (
     <Link href="/articles" className="more">ดูบทความทั้งหมด →</Link>
   </section>
 );
+
+// Articles made with a reel appear by themselves at their release time.
+export const revalidate = 300;
 
 export default function Page() {
   return (

@@ -5,8 +5,11 @@ import { Check } from "lucide-react";
 import { Breadcrumbs, CtaBox } from "../../components/Subpage";
 import Tilt from "../../components/Tilt";
 import { WORKS, getWork } from "../../lib/work";
-import { ARTICLES } from "../../lib/articles";
+import { getArticles } from "../../lib/articles";
 import { SITE_URL } from "../../lib/site";
+
+// Articles made with a reel appear by themselves at their release time.
+export const revalidate = 300;
 
 export const dynamicParams = false;
 
@@ -31,7 +34,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
   if (!work) notFound();
 
   const others = WORKS.filter((w) => w.slug !== work.slug).slice(0, 3);
-  const articles = ARTICLES.filter((a) => a.related?.includes(work.slug));
+  const articles = getArticles().filter((a) => a.related?.includes(work.slug));
   const url = `${SITE_URL}/work/${work.slug}`;
   const imageUrl = work.img.startsWith("http") ? work.img : `${SITE_URL}${work.img}`;
 
