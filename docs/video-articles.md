@@ -15,6 +15,20 @@ also gets an article on this site, with the video in it.
    - Names we made up: say the logo and colours are concepts. Never imply a client uses them.
    - Prices change: point to the packages section and don't write a number.
    - No em dashes, and no ครับ or คะ.
-4. Run `npm run lint` and `npm run build`, then merge to `main`. Vercel deploys it.
+4. Make it easy to find, quote and link to (search and AI answers). Dream asked for this on 26 Dec 2026.
+   - Title and slug: the question people type, with the main Thai keyword near the start.
+   - `description`: about 120 to 155 characters, says what the reader gets.
+   - `answer`: the title's question answered in 1 to 3 sentences that make sense on their own.
+   - `faq`: 3 real follow-up questions with short answers. Don't repeat the article.
+   - Internal links: 2 to 4 per article, written `[clear words](/articles/slug)`. Also add a link to the new
+     article from 1 or 2 older ones. Links to articles that aren't released yet show as plain text until then.
+   - `sources`: link the study itself (DOI, PubMed, JSTOR), not a blog. Name the authors, year and numbers in the text.
+     Look for replications or limits and mention them.
+   - `og`: a 1200 x 630 share image in `public/og/<slug>.jpg`.
+   - `updated`: set it only when the text really changes.
+   - Say something only a naming studio would know (our own names, how we test). Don't repeat generic tips.
+   - Not worth doing: keyword stuffing, llms.txt for Google, bought links, link swaps, or fake mentions.
+     Real backlinks come from people outside the site, so write things worth quoting.
+5. Run `npm run lint` and `npm run build`, then merge to `main`. Vercel deploys it.
 
 The videos are served from Buffer's storage, so deleting an upload in Buffer breaks the article's video.

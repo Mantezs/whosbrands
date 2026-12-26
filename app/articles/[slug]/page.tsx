@@ -22,23 +22,45 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: article.title,
     description: article.description,
     alternates: { canonical: `/articles/${article.slug}` },
-    openGraph: { title: article.title, description: article.description, type: "article", publishedTime: article.published },
+    openGraph: {
+      title: article.title,
+      description: article.description,
+      type: "article",
+      url: `/articles/${article.slug}`,
+      siteName: "Whosbrand",
+      locale: "th_TH",
+      publishedTime: article.releaseAt ?? article.published,
+      modifiedTime: article.updated,
+      images: [{ url: article.og ?? "/og-image.jpg", width: 1200, height: 630, alt: article.title }],
+    },
+    twitter: { card: "summary_large_image", title: article.title, description: article.description, images: [article.og ?? "/og-image.jpg"] },
   };
 }
+
+// Turns [words](url) into links. A link to an article that isn't released yet stays plain text.
+const rich = (text: string) =>
+  text.split(/(\[[^\]]+\]\([^)]+\))/).map((part, i) => {
+    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (!link) return part;
+    const [, words, href] = link;
+    if (href.startsWith("http")) return <a key={i} href={href} target="_blank" rel="noopener noreferrer" className="u">{words}</a>;
+    if (href.startsWith("/articles/") && !getArticle(href.slice("/articles/".length))) return words;
+    return <Link key={i} href={href} className="u">{words}</Link>;
+  });
 
 const renderBlock = (block: Block, i: number) => {
   switch (block.type) {
     case "h2":
       return <h2 key={i} className="h2">{block.text}</h2>;
     case "p":
-      return <p key={i}>{block.text}</p>;
+      return <p key={i}>{rich(block.text)}</p>;
     case "ul":
     case "ol": {
       const List = block.type;
-      return <List key={i}>{block.items.map((item) => <li key={item}>{item}</li>)}</List>;
+      return <List key={i}>{block.items.map((item) => <li key={item}>{rich(item)}</li>)}</List>;
     }
     case "tip":
-      return <p key={i} className="tip">{block.text}</p>;
+      return <p key={i} className="tip">{rich(block.text)}</p>;
   }
 };
 
@@ -52,7 +74,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const url = `${SITE_URL}/articles/${article.slug}`;
   const related = (article.related ?? []).map(getWork).filter((w) => w !== undefined);
   const others = getArticles().filter((a) => a.slug !== article.slug).slice(0, 6);
-  const { video, sources } = article;
+  const { video, sources, answer, faq } = article;
 
   const jsonLd: object[] = [
     {
@@ -60,13 +82,15 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       "@type": "Article",
       headline: article.title,
       description: article.description,
-      datePublished: article.published,
-      dateModified: article.published,
+      datePublished: article.releaseAt ?? article.published,
+      dateModified: article.updated ?? article.published,
       inLanguage: "th",
       mainEntityOfPage: url,
-      author: { "@type": "Organization", name: "Whosbrand", url: SITE_URL },
+      author: { "@type": "Organization", "@id": `${SITE_URL}/#business`, name: "Whosbrand", url: SITE_URL },
       publisher: { "@id": `${SITE_URL}/#business` },
-      image: `${SITE_URL}/og-image.jpg`,
+      image: `${SITE_URL}${article.og ?? "/og-image.jpg"}`,
+      ...(answer && { abstract: answer }),
+      ...(sources && { citation: sources.map((c) => ({ "@type": "ScholarlyArticle", name: c.text, url: c.url })) }),
     },
     {
       "@context": "https://schema.org",
@@ -79,6 +103,13 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     },
   ];
 
+  if (faq) {
+    jsonLd.push({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    });
+  }
   if (video) {
     jsonLd.push({
       "@context": "https://schema.org",
@@ -102,6 +133,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         โดยทีม Whosbrand · {formatDate(article.published)} · อ่าน {article.readMinutes} นาที
       </p>
 
+      {answer && <p className="answer"><b>คำตอบสั้นๆ</b>{answer}</p>}
+
       {video && (
         <figure className="reel-video">
           <video controls playsInline preload="none" poster={video.poster} width={1080} height={1920} aria-label={article.title}>
@@ -116,6 +149,17 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
       <div className="prose">
         {article.body.map(renderBlock)}
+        {faq && (
+          <>
+            <h2 className="h2">คำถามที่พบบ่อย</h2>
+            {faq.map((f) => (
+              <div key={f.q}>
+                <h3 className="h3">{f.q}</h3>
+                <p>{f.a}</p>
+              </div>
+            ))}
+          </>
+        )}
         {sources && (
           <>
             <h2 className="h3">อ้างอิง</h2>
@@ -128,6 +172,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             </ul>
           </>
         )}
+        <p className="label muted">นำข้อมูลจากบทความนี้ไปอ้างอิงได้ โดยใส่ลิงก์กลับมาที่หน้านี้</p>
       </div>
 
       {related.length > 0 && (

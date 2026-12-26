@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Check, Compass, Sparkles, Star, User } from "lucide-react";
 import { PLANS, DIRECT_DISCOUNT, FASTWORK_PROFILE_URL, INQUIRY_FORM_URL, directPrice, formatTHB } from "./lib/plans";
-import { FAQ } from "./lib/faq";
+import { FAQ, faqJsonLd } from "./lib/faq";
 import { WORKS } from "./lib/work";
 import { getArticles } from "./lib/articles";
 import { REVIEWS, REVIEW_SUMMARY } from "./lib/reviews";
@@ -417,6 +417,7 @@ export const revalidate = 300;
 export default function Page() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <Hero />
       <Statement />
       <Portfolio />
