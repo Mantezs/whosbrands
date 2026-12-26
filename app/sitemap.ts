@@ -1,13 +1,16 @@
 import { MetadataRoute } from "next";
 import { SITE_URL } from "./lib/site";
 import { WORKS } from "./lib/work";
-import { ARTICLES } from "./lib/articles";
+import { getArticles } from "./lib/articles";
+
+// Articles made with a reel appear by themselves at their release time.
+export const revalidate = 300;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: SITE_URL, lastModified: new Date(), changeFrequency: "monthly", priority: 1 },
     { url: `${SITE_URL}/articles`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
-    ...ARTICLES.map((a) => ({
+    ...getArticles().map((a) => ({
       url: `${SITE_URL}/articles/${a.slug}`,
       lastModified: new Date(a.published),
       changeFrequency: "monthly" as const,

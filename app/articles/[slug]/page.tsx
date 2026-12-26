@@ -3,14 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs, CtaBox } from "../../components/Subpage";
 import Tilt from "../../components/Tilt";
-import { ARTICLES, getArticle, type Block } from "../../lib/articles";
+import { getArticle, getArticles, type Block } from "../../lib/articles";
 import { getWork } from "../../lib/work";
-import { SITE_URL } from "../../lib/site";
+import { INSTAGRAM_URL, SITE_URL } from "../../lib/site";
 
-export const dynamicParams = false;
+// Articles made with a reel appear by themselves at their release time, so slugs
+// that are not released yet must be checked again and not fixed at build time.
+export const revalidate = 300;
 
 export function generateStaticParams() {
-  return ARTICLES.map((a) => ({ slug: a.slug }));
+  return getArticles().map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -49,9 +51,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   const url = `${SITE_URL}/articles/${article.slug}`;
   const related = (article.related ?? []).map(getWork).filter((w) => w !== undefined);
-  const others = ARTICLES.filter((a) => a.slug !== article.slug);
+  const others = getArticles().filter((a) => a.slug !== article.slug).slice(0, 6);
+  const { video, sources } = article;
 
-  const jsonLd = [
+  const jsonLd: object[] = [
     {
       "@context": "https://schema.org",
       "@type": "Article",
@@ -76,6 +79,20 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     },
   ];
 
+  if (video) {
+    jsonLd.push({
+      "@context": "https://schema.org",
+      "@type": "VideoObject",
+      name: article.title,
+      description: article.description,
+      thumbnailUrl: `${SITE_URL}${video.poster}`,
+      uploadDate: article.releaseAt ?? article.published,
+      duration: `PT${Math.round(video.seconds)}S`,
+      contentUrl: video.src,
+      inLanguage: "th",
+    });
+  }
+
   return (
     <article className="doc">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -85,7 +102,33 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         โดยทีม Whosbrand · {formatDate(article.published)} · อ่าน {article.readMinutes} นาที
       </p>
 
-      <div className="prose">{article.body.map(renderBlock)}</div>
+      {video && (
+        <figure className="reel-video">
+          <video controls playsInline preload="none" poster={video.poster} width={1080} height={1920} aria-label={article.title}>
+            <source src={video.src} type="video/mp4" />
+          </video>
+          <figcaption className="label muted">
+            วิดีโอสรุป {Math.round(video.seconds)} วินาที มีเสียงบรรยาย ·{" "}
+            <a href={video.instagram ?? INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="u">ดูบน Instagram ↗</a>
+          </figcaption>
+        </figure>
+      )}
+
+      <div className="prose">
+        {article.body.map(renderBlock)}
+        {sources && (
+          <>
+            <h2 className="h3">อ้างอิง</h2>
+            <ul>
+              {sources.map((s) => (
+                <li key={s.text}>
+                  {s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer" className="u">{s.text}</a> : s.text}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
 
       {related.length > 0 && (
         <section>

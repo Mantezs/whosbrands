@@ -1,5 +1,7 @@
 // Articles under /articles/[slug]. Written in Thai for the searches people make
-// before hiring someone to name their brand.
+// before hiring someone to name their brand. Those made with a reel are in videoArticles.ts.
+
+import { VIDEO_ARTICLES } from "./videoArticles";
 
 export type Block =
   | { type: "p"; text: string }
@@ -16,10 +18,16 @@ export type Article = {
   readMinutes: number;
   /** Related past projects, by work slug. */
   related?: string[];
+  /** Hidden everywhere until this moment (ISO time with offset). */
+  releaseAt?: string;
+  /** Vertical reel shown above the text. */
+  video?: { src: string; poster: string; seconds: number; instagram?: string };
+  /** Research the article relies on. */
+  sources?: { text: string; url?: string }[];
   body: Block[];
 };
 
-export const ARTICLES: Article[] = [
+const GUIDES: Article[] = [
   {
     slug: "how-to-name-a-brand",
     title: "วิธีตั้งชื่อแบรนด์ให้คนจำได้ใน 7 ขั้นตอน",
@@ -214,4 +222,11 @@ export const ARTICLES: Article[] = [
   },
 ];
 
-export const getArticle = (slug: string) => ARTICLES.find((a) => a.slug === slug);
+const ALL = [...GUIDES, ...VIDEO_ARTICLES];
+
+/** Released articles, newest first. Pages that call this must set `revalidate`. */
+export const getArticles = () =>
+  ALL.filter((a) => !a.releaseAt || Date.parse(a.releaseAt) <= Date.now())
+    .sort((a, b) => (b.releaseAt ?? b.published).localeCompare(a.releaseAt ?? a.published));
+
+export const getArticle = (slug: string) => getArticles().find((a) => a.slug === slug);

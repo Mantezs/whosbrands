@@ -11,6 +11,8 @@ const csp = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://storage.googleapis.com/fastwork-static/",
+  // Narrated reels in articles. Uploaded to Buffer for Instagram.
+  "media-src 'self' https://buffer-media-uploads.s3.amazonaws.com/6b2cc4a7e5a52c779fd9a3a0/",
   `connect-src 'self'${isDev ? " ws:" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
