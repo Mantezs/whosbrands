@@ -44,6 +44,10 @@ const FAQ = [
     a: "Yes. We name in Thai, English and Japanese, or a mix. Tell us who your customers are and where you sell, and we will suggest the language that fits.",
   },
   {
+    q: "Do you design logos too?",
+    a: "Yes. Logo design is a separate service from the naming packages, so we can continue with the logo once you have chosen a name. Ask us for the scope and price.",
+  },
+  {
     q: "Do you register trademarks?",
     a: "No. We check for duplicate names, domains and social handles before delivery. This is a first check and not legal advice, so ask a trademark specialist before you file.",
   },

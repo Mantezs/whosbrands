@@ -97,7 +97,7 @@ const businessJsonLd = {
   },
   areaServed: { "@type": "Country", name: "Thailand" },
   knowsLanguage: ["th", "en", "ja"],
-  serviceType: ["คิดชื่อแบรนด์", "ตั้งชื่อแบรนด์", "Brand Naming", "Slogan Creation", "Business Plan", "Product Strategy"],
+  serviceType: ["คิดชื่อแบรนด์", "ตั้งชื่อแบรนด์", "Brand Naming", "Logo Design", "ออกแบบโลโก้", "Packaging Design", "Slogan Creation", "Business Plan", "Product Strategy"],
   offers: offersJsonLd,
   aggregateRating: {
     "@type": "AggregateRating",
