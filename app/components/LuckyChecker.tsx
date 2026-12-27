@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, Info, Sparkles, TriangleAlert } from "lucide-react";
 import { DAYS, avoidGroup, checkName, colorsFor, dayFromBirth, needsReading, sharedLetters, showLetters, type DayId } from "../lib/luckyName";
 import { createDust, createWheel } from "../lib/luckyMagic";
@@ -8,6 +9,8 @@ import { thaiReading } from "../lib/thaiReading";
 import { motionOn, onPrefChange } from "./Toggles";
 
 const MAX = 5;
+const loadSpell = () => import("../lib/luckySpell"); // the 3D engine, fetched only when someone starts typing
+const hasWebGL = () => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } };
 const Row = ({ ok, children }: { ok: boolean; children: React.ReactNode }) => (
   <p className={ok ? "good" : "bad"}>{ok ? <Check size={18} /> : <TriangleAlert size={18} />}<span>{children}</span></p>
 );
@@ -30,6 +33,10 @@ export default function LuckyChecker() {
   const wheelCanvas = useRef<HTMLCanvasElement>(null);
   const dust = useRef<ReturnType<typeof createDust> | null>(null);
   const wheel = useRef<ReturnType<typeof createWheel> | null>(null);
+  const spellCanvas = useRef<HTMLCanvasElement>(null);
+  const finishSpell = useRef<(() => void) | null>(null);
+  const goButton = useRef<HTMLButtonElement>(null);
+  const [spell, setSpell] = useState(false); // the full-page version is on screen
 
   useEffect(() => {
     const d = (dust.current = createDust(dustCanvas.current!));
@@ -86,9 +93,58 @@ export default function LuckyChecker() {
     if (!current) { setNote("พิมพ์ชื่อก่อน แล้วกดตรวจอีกครั้ง"); input.current?.focus(); return; }
     setNote(""); setCopied(""); setPhase("cast");
     input.current?.blur(); // puts a phone's keyboard away
+    if (motionOn() && hasWebGL()) { setSpell(true); return; }
+    castSmall();
+  };
+
+  // The small version, on the wheel in the page: for phones without 3D, or if it fails to load.
+  const castSmall = () => {
+    setSpell(false);
     wheelCanvas.current?.scrollIntoView({ block: "center", behavior: motionOn() ? "smooth" : "instant" });
     wheel.current?.cast({ name, reading, total, avoid: days.map(avoidGroup) }, () => setPhase("done"));
   };
+  const small = useRef(castSmall);
+  useEffect(() => { small.current = castSmall; });
+
+  // The full-page 3D version.
+  const latest = { name, reading, total, avoid: days.map(avoidGroup), verdict: current?.meaning ? TONES[current.meaning.tone] : "", tone: current?.meaning?.tone ?? "" };
+  const spellInput = useRef(latest);
+  useEffect(() => { if (!spell) spellInput.current = latest; });
+  useEffect(() => {
+    if (!spell) return;
+    let gone = false;
+    const root = document.documentElement, { verdict, tone, ...cast } = spellInput.current;
+    const r = goButton.current!.getBoundingClientRect();
+    root.style.setProperty("--spell-y", `${window.scrollY + window.innerHeight / 2}px`);
+    root.classList.add("casting");
+    const done = () => {
+      if (gone) return;
+      root.classList.remove("casting");
+      setPhase("done");
+      setSpell(false);
+      requestAnimationFrame(() => wheelCanvas.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
+    };
+    const slow = new Promise<null>((ok) => setTimeout(() => ok(null), 3000));
+    Promise.race([loadSpell(), slow]).then((m) => {
+      if (gone) return;
+      if (!m) throw new Error("slow");
+      finishSpell.current = m.playSpell(spellCanvas.current!, { cast, verdict, tone, from: { x: r.left + r.width / 2, y: r.top + r.height / 2 }, font: getComputedStyle(document.body).fontFamily, done });
+    }).catch(() => { if (!gone) { root.classList.remove("casting"); small.current(); } });
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && finishSpell.current?.();
+    const hold = (e: Event) => e.preventDefault();
+    window.addEventListener("keydown", esc);
+    window.addEventListener("wheel", hold, { passive: false });
+    window.addEventListener("touchmove", hold, { passive: false });
+    return () => {
+      gone = true;
+      root.classList.remove("casting");
+      window.removeEventListener("keydown", esc);
+      window.removeEventListener("wheel", hold);
+      window.removeEventListener("touchmove", hold);
+      finishSpell.current?.();
+      finishSpell.current = null;
+    };
+  }, [spell]);
 
   const copy = async () => {
     const q = new URLSearchParams({ n: names.join(","), d: days.join(",") });
@@ -108,7 +164,7 @@ export default function LuckyChecker() {
         <div className="lucky-name">
           <label htmlFor="lucky-name"><b>ชื่อร้าน ชื่อแบรนด์ หรือชื่อบริษัท</b></label>
           <div className="lucky-field">
-            <input id="lucky-name" ref={input} value={text} onChange={type} maxLength={200} placeholder="เช่น ละไมเล, jozzbrewery" autoComplete="off" autoCapitalize="off" spellCheck={false} enterKeyHint="go" aria-describedby="lucky-hint" />
+            <input id="lucky-name" ref={input} value={text} onChange={type} onFocus={() => { if (motionOn()) loadSpell().catch(() => {}); }} maxLength={200} placeholder="เช่น ละไมเล, jozzbrewery" autoComplete="off" autoCapitalize="off" spellCheck={false} enterKeyHint="go" aria-describedby="lucky-hint" />
             <canvas ref={dustCanvas} aria-hidden="true" />
           </div>
           <small id="lucky-hint" className="muted">ได้ทั้งไทยและอังกฤษ เทียบได้ {MAX} ชื่อ คั่นด้วยเครื่องหมาย , ไม่ต้องใส่คำว่า บริษัท หรือ จำกัด</small>
@@ -135,7 +191,7 @@ export default function LuckyChecker() {
           </details>
         </fieldset>
         <div className="lucky-go">
-          <button type="submit" className="btn spell" aria-disabled={phase === "cast"}><Sparkles size={20} />{phase === "cast" ? "กำลังตรวจ" : "ตรวจชื่อ"}</button>
+          <button ref={goButton} type="submit" className="btn spell" aria-disabled={phase === "cast"}><Sparkles size={20} />{phase === "cast" ? "กำลังตรวจ" : "ตรวจชื่อ"}</button>
           <span role="status" className="muted">{note}</span>
         </div>
       </form>
@@ -143,6 +199,14 @@ export default function LuckyChecker() {
       <div className={`lucky-stage ${phase}`} onClick={() => wheel.current?.skip()}>
         <canvas ref={wheelCanvas} aria-hidden="true" />
       </div>
+
+      {spell && createPortal(
+        <div className="spell-page" onClick={() => finishSpell.current?.()}>
+          <canvas ref={spellCanvas} aria-hidden="true" />
+          <p className="label">แตะเพื่อข้าม</p>
+        </div>,
+        document.body,
+      )}
 
       <div aria-live="polite" className="lucky-result">
         {results.length > 1 && (

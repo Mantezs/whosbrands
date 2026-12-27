@@ -9,11 +9,15 @@ export type Cast = { name: string; reading: string; total: number; avoid: number
 const GOLD = "#ffd84d", PINK = "#ffb8c0", RED = "#ff4a55", GREEN = "#6fe3a1";
 // Short names for the days, in wheel order. รา is ราหู, Wednesday night.
 const LABEL: Record<string, string> = { sun: "อา", mon: "จ", tue: "อ", wed: "พ", sat: "ส", thu: "พฤ", rahu: "รา", fri: "ศ" };
-const RUNES = [..."กขคฆงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ"];
+export const RUNES = [..."กขคฆงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ"];
 const TAU = Math.PI * 2;
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const out = (x: number) => 1 - (1 - x) ** 3;
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
+
+/** A reading as separate letters, each with the day it belongs to. Marks can't stand alone, so they ride on อ. */
+export const toLetters = (reading: string) =>
+  [...reading].map((ch) => ({ text: /[ัาำิ-ฺ็]/.test(ch) ? `อ${ch}` : ch, group: groupOf(ch) })).filter((l) => l.group >= 0).slice(0, 40);
 
 type Spark = { x: number; y: number; vx: number; vy: number; r: number; age: number; life: number; color: string; spin: number; text?: string; drag: number; fall: number };
 
@@ -96,10 +100,9 @@ export function createWheel(canvas: HTMLCanvasElement, moving: () => boolean) {
   let landed = 0, burstDone = false, timer = 0, finish: (() => void) | null = null;
   const pulse = Array(8).fill(0);
 
-  // Marks can't stand alone, so they ride on อ, the way Thais write them out.
   const load = (cast: Cast) => {
     show = cast;
-    letters = [...cast.reading].map((ch) => ({ text: /[ัาำิ-ฺ็]/.test(ch) ? `อ${ch}` : ch, group: groupOf(ch) })).filter((l) => l.group >= 0).slice(0, 40);
+    letters = toLetters(cast.reading);
   };
   const GATHER = 0.75, FLY = 0.5;
   const gap = () => Math.min(0.11, 1.2 / Math.max(1, letters.length));
