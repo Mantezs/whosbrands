@@ -52,6 +52,15 @@ export const VALUES: [number, string, string][] = [
 ];
 const VALUE = new Map(VALUES.flatMap(([n, th, en]) => [...(th + en)].map((c) => [c, n] as const)));
 
+// Marks that sit on another letter can't be shown alone: the site font has no dotted
+// circle, so they turn into boxes. Call them by name instead.
+const MARK_NAMES: Record<string, string> = {
+  "ะ": "สระอะ", "ั": "ไม้หันอากาศ", "า": "สระอา", "ำ": "สระอำ", "ิ": "สระอิ", "ี": "สระอี", "ึ": "สระอึ", "ื": "สระอือ",
+  "ุ": "สระอุ", "ู": "สระอู", "เ": "สระเอ", "แ": "สระแอ", "โ": "สระโอ", "ใ": "ไม้ม้วน", "ไ": "ไม้มลาย",
+  "็": "ไม้ไต่คู้", "่": "ไม้เอก", "้": "ไม้โท", "๊": "ไม้ตรี", "๋": "ไม้จัตวา", "์": "การันต์",
+};
+export const showLetters = (letters: Iterable<string>) => [...letters].map((c) => MARK_NAMES[c] ?? c).join(", ");
+
 export type DayResult = { day: string; avoid: string[]; roles: { name: string; meaning: string; letters: string[] }[] };
 
 export function checkName(input: string, days: DayId[]) {

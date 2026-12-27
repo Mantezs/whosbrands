@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import LuckyChecker from "../components/LuckyChecker";
 import { Breadcrumbs, CtaBox } from "../components/Subpage";
-import { DAYS, ROLES, VALUES, avoidLetters } from "../lib/luckyName";
+import { DAYS, ROLES, VALUES, avoidLetters, showLetters } from "../lib/luckyName";
 import { SITE_URL } from "../lib/site";
 
 const TITLE = "ตรวจชื่อร้านมงคล ชื่อแบรนด์ ชื่อบริษัท ตามวันเกิด ฟรี | Whosbrand";
@@ -63,8 +63,6 @@ const jsonLd = [
   },
 ];
 
-const spaced = (s: string) => [...s].map((c) => (/[ัิ-ฺ็-๎]/.test(c) ? `◌${c}` : c)).join(" ");
-
 export default function LuckyNamePage() {
   return (
     <article className="doc">
@@ -97,7 +95,7 @@ export default function LuckyNamePage() {
         <p>เลขศาสตร์ให้ค่าตัวอักษรแต่ละตัวเป็นเลข 1 ถึง 9 แล้วรวมกันทั้งชื่อ ตารางนี้เป็นชุดที่เว็บไซต์ธุรกิจไทยหลายแห่งใช้ บางสำนักอาจใช้ค่าต่างออกไป</p>
         <table className="lucky-table">
           <thead><tr><th>ค่า</th><th>ไทย</th><th>อังกฤษ</th></tr></thead>
-          <tbody>{VALUES.map(([n, th, en]) => <tr key={n}><td>{n}</td><td>{spaced(th.replace("ๅ", ""))}</td><td>{spaced(en)}</td></tr>)}</tbody>
+          <tbody>{VALUES.map(([n, th, en]) => <tr key={n}><td>{n}</td><td>{showLetters(th.replace("ๅ", ""))}</td><td>{showLetters(en)}</td></tr>)}</tbody>
         </table>
 
         <h2 className="h2">ชื่อมงคลอย่างเดียวพอไหม</h2>

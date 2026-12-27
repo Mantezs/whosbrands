@@ -1,10 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Check, TriangleAlert } from "lucide-react";
-import { DAYS, checkName, type DayId } from "../lib/luckyName";
-
-// A lone vowel or tone mark needs a dotted circle to be readable.
-const show = (c: string) => (/[ัิ-ฺ็-๎]/.test(c) ? `◌${c}` : c);
+import { DAYS, checkName, showLetters, type DayId } from "../lib/luckyName";
 
 // Runs in the browser only: the name is never sent anywhere.
 export default function LuckyChecker() {
@@ -43,11 +40,11 @@ export default function LuckyChecker() {
                     {d.avoid.length ? <TriangleAlert size={18} /> : <Check size={18} />}
                     <span>
                       <b>คนเกิด{d.day}: </b>
-                      {d.avoid.length ? `มีอักษรกาลกิณี ${d.avoid.map(show).join(" ")}` : "ไม่มีอักษรกาลกิณี"}
+                      {d.avoid.length ? `มีอักษรกาลกิณี ${showLetters(d.avoid)}` : "ไม่มีอักษรกาลกิณี"}
                     </span>
                   </p>
                   <ul>
-                    {d.roles.map((r) => <li key={r.name}><b>{r.name}</b> ({r.meaning}): {r.letters.map(show).join(" ")}</li>)}
+                    {d.roles.map((r) => <li key={r.name}><b>{r.name}</b> ({r.meaning}): {showLetters(r.letters)}</li>)}
                   </ul>
                 </div>
               ))}
