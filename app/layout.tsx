@@ -84,7 +84,7 @@ const businessJsonLd = {
   "@type": "ProfessionalService",
   "@id": `${SITE_URL}/#business`,
   name: "Whosbrand",
-  alternateName: ["Whos Brand", "รับคิดชื่อแบรนด์ Whosbrand"],
+  alternateName: ["ฮูสแบรนด์", "Whos Brand", "รับคิดชื่อแบรนด์ Whosbrand"],
   description:
     "รับคิดชื่อแบรนด์และตั้งชื่อแบรนด์ ชื่อสินค้า ชื่อร้าน พร้อมคอนเซ็ปต์ สโลแกน และกลยุทธ์แบรนด์ Brand naming and brand strategy studio in Bangkok, Thailand.",
   url: SITE_URL,

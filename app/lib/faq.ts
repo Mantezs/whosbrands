@@ -7,6 +7,10 @@ const pct = DIRECT_DISCOUNT * 100;
 // Shown on the page and emitted as FAQPage structured data, so the two never drift apart.
 export const FAQ: { q: string; a: string }[] = [
   {
+    q: "Whosbrand คือใคร?",
+    a: "Whosbrand (อ่านว่า ฮูสแบรนด์) คือสตูดิโอรับคิดชื่อแบรนด์ในกรุงเทพฯ คิดชื่อแบรนด์ ชื่อสินค้า และชื่อร้าน ทั้งภาษาไทย อังกฤษ และญี่ปุ่น พร้อมเช็กชื่อซ้ำ โดเมน และชื่อบัญชีโซเชียลให้ก่อนส่งงาน",
+  },
+  {
     q: "รับคิดชื่อแบรนด์ ราคาเท่าไหร่?",
     a: `แพ็กเกจคิดชื่อแบรนด์ ${nameMeNow.name} ราคา ฿${formatTHB(directPrice(nameMeNow))} และ ${brandMeBetter.name} (ได้สโลแกนเพิ่ม 2 แบบ) ราคา ฿${formatTHB(directPrice(brandMeBetter))} เมื่อซื้อตรงผ่านเว็บไซต์ ซึ่งถูกกว่าราคาบน Fastwork ${pct}%`,
   },
