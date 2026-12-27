@@ -33,3 +33,7 @@ also gets an article on this site, with the video in it.
 5. Run `npm run lint` and `npm run build`, then merge to `main`. Vercel deploys it.
 
 The videos are served from Buffer's storage, so deleting an upload in Buffer breaks the article's video.
+
+Search engines hear about new articles by themselves: the sitemap updates within 5 minutes, and
+`/api/indexnow` tells Bing and others once a day. If you change the home, About or English page, also
+update its date in `app/lib/pages.ts`. Google has no such push: ask for indexing in Search Console.

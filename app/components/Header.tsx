@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/#pricing", label: "Pricing" },
   { href: "/#faq", label: "FAQ" },
   { href: "/articles", label: "Articles" },
+  { href: "/about", label: "About" },
 ];
 
 // Which nav link is current: the section on screen at home, else the page.
@@ -28,7 +29,7 @@ function useCurrent() {
     return () => io.disconnect();
   }, [path]);
   if (path === "/") return `/#${section}`;
-  return path.startsWith("/work") ? "/#work" : path.startsWith("/articles") ? "/articles" : "";
+  return path.startsWith("/work") ? "/#work" : path.startsWith("/articles") ? "/articles" : path === "/about" ? "/about" : "";
 }
 
 export default function Header() {

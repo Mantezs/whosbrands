@@ -84,7 +84,7 @@ a:hover .liquid { color: var(--accent-ink); }
 .header.away:not(.open, :focus-within) { transform: translateY(-101%); }
 .brand { margin-right: auto; font: 400 21px/1 var(--logo); letter-spacing: -0.04em; color: var(--accent-ink); }
 .header:is([data-on="red"], .open) .brand { color: inherit; }
-.nav { display: flex; gap: 24px; }
+.nav { display: flex; gap: clamp(12px, 5.2vw - 34px, 24px); white-space: nowrap; }
 .nav a { padding: 6px 0; border-bottom: 2px solid transparent; transition: border-color 0.3s; }
 .nav a:hover, .nav a[aria-current] { border-color: currentColor; }
 .buy { padding: 9px 16px; border-radius: 99px; background: var(--button); color: #fff; white-space: nowrap; transition: background 0.3s, color 0.3s; }
