@@ -21,6 +21,7 @@ export default function Footer() {
         </div>
         <nav className="linklist label" aria-label="Contact">
           <Link href="/about">About · เกี่ยวกับเรา <i>→</i></Link>
+          <Link href="/lucky-name-checker">ตรวจชื่อร้านมงคล ฟรี <i>→</i></Link>
           <Link href="/brand-naming-bangkok" lang="en">Brand naming in English <i>→</i></Link>
           <a href={INQUIRY_FORM_URL} target="_blank" rel="noopener noreferrer">Ask a question <i>↗</i></a>
           <a href={FASTWORK_PROFILE_URL} target="_blank" rel="noopener noreferrer">Fastwork · replies in ~6 min <i>↗</i></a>
