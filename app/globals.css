@@ -578,6 +578,19 @@ html:not(.motion) {
 .lucky-days [aria-pressed="true"] { background: var(--button); border-color: var(--button); color: #fff; }
 .lucky-out { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 32px; padding-top: 24px; border-top: 1px solid var(--line); }
 .lucky-out section { display: grid; gap: 12px; align-content: start; }
+.lucky-result { display: grid; gap: 24px; }
+.lucky-compare [aria-selected="true"] { background: var(--ground); }
+.lucky-compare td:first-child { padding-left: 8px; font-weight: 600; }
+.lucky-compare button { text-align: left; }
+.lucky-letters { font-size: 22px; line-height: 1.7; font-weight: 500; }
+.lucky-birth { margin-top: 14px; }
+.lucky-birth summary { cursor: pointer; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.lucky-birth > div { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 12px 0 8px; }
+.lucky-birth label { display: grid; gap: 4px; font-size: 15px; }
+.lucky-birth input { min-height: 44px; padding: 8px 12px; border: 1px solid var(--accent); border-radius: 10px; background: var(--ground); color: var(--ink); }
+.lucky-birth .btn:disabled { opacity: 0.6; cursor: default; }
+.lucky-share { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; overflow-wrap: anywhere; }
+.swatch { display: inline-block; width: 14px; height: 14px; margin-right: 8px; border-radius: 4px; border: 1px solid var(--line); vertical-align: -2px; }
 .lucky-out .good, .lucky-out .bad { display: flex; gap: 8px; align-items: baseline; }
 .lucky-out svg { flex-shrink: 0; transform: translateY(3px); }
 .lucky-out .bad svg { color: var(--accent-ink); }

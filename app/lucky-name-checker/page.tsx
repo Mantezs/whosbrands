@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import LuckyChecker from "../components/LuckyChecker";
 import { Breadcrumbs, CtaBox } from "../components/Subpage";
-import { DAYS, ROLES, VALUES, avoidLetters, showLetters } from "../lib/luckyName";
+import { DAYS, PAIR_LIST, ROLES, VALUES, avoidLetters, showLetters } from "../lib/luckyName";
 import { SITE_URL } from "../lib/site";
 
 const TITLE = "ตรวจชื่อร้านมงคล ชื่อแบรนด์ ชื่อบริษัท ตามวันเกิด ฟรี | Whosbrand";
 const DESCRIPTION =
-  "ตรวจชื่อร้าน ชื่อแบรนด์ และชื่อบริษัทมงคลฟรี ดูอักษรกาลกิณีตามวันเกิด ผลรวมเลขศาสตร์ และเช็กว่าชื่อจำง่ายไหม รองรับหุ้นส่วนหลายคน ไม่ต้องสมัคร";
+  "ตรวจชื่อร้าน ชื่อแบรนด์ และชื่อบริษัทมงคลฟรี ดูอักษรกาลกิณีตามวันเกิด ผลรวมเลขศาสตร์ สีโลโก้มงคล และเทียบได้ 5 ชื่อ รองรับหุ้นส่วนหลายคน ไม่ต้องสมัคร";
 const PATH = "/lucky-name-checker";
 
 export const metadata: Metadata = {
@@ -36,6 +36,10 @@ const FAQ = [
   {
     q: "ชื่อภาษาอังกฤษดูอักษรกาลกิณีได้ไหม?",
     a: "ตำราทักษาใช้กับตัวอักษรไทย จึงควรพิมพ์ชื่อตามคำอ่านภาษาไทย ส่วนผลรวมเลขศาสตร์คำนวณจากตัวอักษรภาษาอังกฤษได้",
+  },
+  {
+    q: "หุ้นส่วนเกิดคนละวัน ตั้งชื่อร้านยังไง?",
+    a: "เลือกวันเกิดของทุกคนในเครื่องมือ แล้วดูช่องอักษรที่ไม่ชนกับใครเลย ใช้ตัวอักษรกลุ่มนั้นตั้งชื่อ ถ้าตัวเลือกน้อยเกินไป ให้ยึดวันเกิดของคนที่ถือเรื่องนี้มากที่สุดหรือผู้มีอำนาจลงนาม",
   },
   {
     q: "ชื่อมงคลทำให้ขายดีขึ้นจริงไหม?",
@@ -71,7 +75,7 @@ export default function LuckyNamePage() {
       <h1 className="h1">ตรวจชื่อร้านมงคล ชื่อแบรนด์ ชื่อบริษัท</h1>
       <p className="lede">
         ดูทั้งสองด้านในครั้งเดียว: ตามความเชื่อเรื่องวันเกิดและตัวเลข และตามหลักการตั้งชื่อให้คนจำได้
-        ใช้ฟรี ไม่ต้องสมัคร และชื่อที่พิมพ์ไม่ถูกส่งหรือเก็บไว้ที่ไหน
+        เทียบได้ 5 ชื่อ ใช้ฟรี ไม่ต้องสมัคร และเราไม่เก็บชื่อที่พิมพ์
       </p>
 
       <LuckyChecker />
@@ -98,6 +102,22 @@ export default function LuckyNamePage() {
           <tbody>{VALUES.map(([n, th, en]) => <tr key={n}><td>{n}</td><td>{showLetters(th.replace("ๅ", ""))}</td><td>{showLetters(en)}</td></tr>)}</tbody>
         </table>
 
+        <h2 className="h2">ความหมายของผลรวม</h2>
+        <p>
+          บวกค่าของทุกตัวอักษรในชื่อ เช่น ละไมเล คือ 6 + 4 + 9 + 5 + 2 + 6 = 32
+          ความหมายด้านล่างมาจากรายการเลขคู่มงคลที่ใช้กันทั่วไป ผลรวมที่ไม่อยู่ในตารางไม่ได้แปลว่าไม่ดี
+        </p>
+        <table className="lucky-table">
+          <thead><tr><th>ผลรวม</th><th>ความหมายตามความเชื่อ</th></tr></thead>
+          <tbody>{PAIR_LIST.map(([n, text]) => <tr key={n}><td>{n}</td><td>{text}</td></tr>)}</tbody>
+        </table>
+
+        <h2 className="h2">สีมงคลสำหรับโลโก้</h2>
+        <p>
+          ตำราเดียวกันใช้กับสีได้ด้วย เจ้าของร้านมักเลือกสีในกลุ่มเดชหรือศรี และเลี่ยงสีกาลกิณีของตัวเอง
+          แต่สีโลโก้ควรอ่านชัดและต่างจากร้านข้างๆ ด้วย เลือกวันเกิดในเครื่องมือด้านบนเพื่อดูสีของคุณ
+        </p>
+
         <h2 className="h2">ชื่อมงคลอย่างเดียวพอไหม</h2>
         <p>
           ชื่อที่ถูกตำราแต่ลูกค้าอ่านไม่ออก จำไม่ได้ หรือซ้ำกับร้านอื่น ก็ยังใช้ทำธุรกิจยาก
@@ -117,6 +137,8 @@ export default function LuckyNamePage() {
         <ul>
           <li><a className="u" target="_blank" rel="noopener noreferrer" href="https://www.silpa-mag.com/?p=150762">ศิลปวัฒนธรรม: ทักษาปกรณ์ ตำรายอดนิยมตั้งชื่อคนไทย</a></li>
           <li><a className="u" target="_blank" rel="noopener noreferrer" href="https://www.ktc.co.th/article/knowledge/business/restuarant-name-lucky">KTC: ชื่อร้านมงคลและค่าตัวอักษรตามหลักเลขศาสตร์</a></li>
+          <li><a className="u" target="_blank" rel="noopener noreferrer" href="https://www.sanook.com/horoscope/337370/">Sanook: ความหมายเลขคู่มงคล</a></li>
+          <li><a className="u" target="_blank" rel="noopener noreferrer" href="https://www.sanook.com/horoscope/63273/">Sanook: สีตามวันเกิดและภูมิทักษา</a></li>
         </ul>
         <p className="label muted">เครื่องมือนี้อธิบายความเชื่อตามตำรา ไม่ได้รับรองผลด้านโชคลาภหรือยอดขาย และไม่ใช่การตรวจเครื่องหมายการค้า</p>
       </div>

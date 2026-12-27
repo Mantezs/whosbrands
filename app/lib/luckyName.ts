@@ -5,15 +5,15 @@
 export type DayId = "sun" | "mon" | "tue" | "wed" | "sat" | "thu" | "rahu" | "fri";
 
 // In ทักษา order, not calendar order: each day's own letters, then the roles run on from there.
-const WHEEL: { id: DayId; day: string; letters: string }[] = [
-  { id: "sun", day: "วันอาทิตย์", letters: "อะัาำิีึืุูเแโใไๅ็" },
-  { id: "mon", day: "วันจันทร์", letters: "กขฃคฅฆง" },
-  { id: "tue", day: "วันอังคาร", letters: "จฉชซฌญ" },
-  { id: "wed", day: "วันพุธ (กลางวัน)", letters: "ฎฏฐฑฒณ" },
-  { id: "sat", day: "วันเสาร์", letters: "ดตถทธน" },
-  { id: "thu", day: "วันพฤหัสบดี", letters: "บปผฝพฟภม" },
-  { id: "rahu", day: "วันพุธ (กลางคืน)", letters: "ยรลว" },
-  { id: "fri", day: "วันศุกร์", letters: "ศษสหฬฮ" },
+const WHEEL: { id: DayId; day: string; letters: string; color: string; hex: string }[] = [
+  { id: "sun", day: "วันอาทิตย์", letters: "อะัาำิีึืุูเแโใไๅ็", color: "สีแดง", hex: "#e8353f" },
+  { id: "mon", day: "วันจันทร์", letters: "กขฃคฅฆง", color: "สีขาว ครีม เหลือง", hex: "#ffe08a" },
+  { id: "tue", day: "วันอังคาร", letters: "จฉชซฌญ", color: "สีชมพู ม่วง", hex: "#e78ac3" },
+  { id: "wed", day: "วันพุธ (กลางวัน)", letters: "ฎฏฐฑฒณ", color: "สีเขียว", hex: "#2f9e5b" },
+  { id: "sat", day: "วันเสาร์", letters: "ดตถทธน", color: "สีดำ เทา น้ำตาล", hex: "#4a4142" },
+  { id: "thu", day: "วันพฤหัสบดี", letters: "บปผฝพฟภม", color: "สีส้ม", hex: "#f5822a" },
+  { id: "rahu", day: "วันพุธ (กลางคืน)", letters: "ยรลว", color: "สีเหลือบ เช่น มุก เงิน", hex: "#c9ccd6" },
+  { id: "fri", day: "วันศุกร์", letters: "ศษสหฬฮ", color: "สีฟ้า น้ำเงิน", hex: "#3b82d6" },
 ];
 
 export const ROLES = [
@@ -30,8 +30,34 @@ export const ROLES = [
 const CALENDAR: DayId[] = ["sun", "mon", "tue", "wed", "rahu", "thu", "fri", "sat"];
 export const DAYS = CALENDAR.map((id) => WHEEL.find((d) => d.id === id)!).map(({ id, day }) => ({ id, day }));
 
-const lettersFor = (day: DayId, role: number) =>
-  WHEEL[(WHEEL.findIndex((d) => d.id === day) + role) % 8].letters;
+const groupFor = (day: DayId, role: number) => WHEEL[(WHEEL.findIndex((d) => d.id === day) + role) % 8];
+const lettersFor = (day: DayId, role: number) => groupFor(day, role).letters;
+const KALI = 7;
+
+/** Colours for a logo: the groups for trust and money, and the one the tradition avoids. */
+export const colorsFor = (day: DayId) => ({
+  day: groupFor(day, 0).day,
+  use: [2, 3].map((r) => ({ role: ROLES[r].name, meaning: ROLES[r].meaning, color: groupFor(day, r).color, hex: groupFor(day, r).hex })),
+  avoid: { color: groupFor(day, KALI).color, hex: groupFor(day, KALI).hex },
+});
+
+/** Consonants that are nobody's กาลกิณี, and whether vowels are too. For partners born on different days. */
+export function sharedLetters(days: DayId[]) {
+  const banned = new Set(days.map((d) => groupFor(d, KALI).id));
+  const consonants = WHEEL.filter((g) => g.id !== "sun" && !banned.has(g.id)).flatMap((g) => [...g.letters].filter((c) => !"ฃฅ".includes(c)));
+  return { consonants, vowelsOk: !banned.has("sun") };
+}
+
+/** Thai astrology starts the day at 6:00, and Wednesday splits at 18:00. */
+export function dayFromBirth(date: string, time: string): DayId | null {
+  const [y, m, d] = date.split("-").map(Number);
+  if (!y || !m || !d) return null;
+  const hour = time ? Number(time.split(":")[0]) : 12;
+  const early = hour < 6;
+  const week = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + (early ? 6 : 0)) % 7;
+  if (week === 3) return early || hour >= 18 ? "rahu" : "wed";
+  return (["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const)[week];
+}
 
 export const avoidLetters = (day: DayId) => {
   const letters = lettersFor(day, 7);
@@ -50,6 +76,18 @@ export const VALUES: [number, string, string][] = [
   [8, "ผฝพฟย็", "FP"],
   [9, "ฎฐไ์", ""],
 ];
+// What Sanook lists for lucky pairs. Totals outside this list get no verdict.
+const PAIRS: [string, string][] = [
+  ["14 41", "การเจรจาน่าเชื่อถือ"], ["22", "มีเสน่ห์ คนรอบข้างเอ็นดู"], ["26 62", "อบอุ่น มีรสนิยม"],
+  ["29 92", "เข้ากับคนง่าย ปรับตัวเก่ง"], ["44", "พูดแล้วขายได้"], ["46 64", "ร่าเริง คุยสนุก"], ["66", "มีเสน่ห์ หาเงินเก่ง"],
+  ["15 51", "มีเหตุผล น่าเชื่อถือ"], ["16 61", "มองการณ์ไกล วางแผนเก่ง"], ["36 63", "ฉลาด มีไอเดีย แก้ปัญหาเก่ง"],
+  ["24 42", "การเงินคล่องตัว"], ["56 65", "ความมั่งคั่งและโชคลาภ"], ["59 95", "โชคและโอกาสที่ไม่คาดคิด"], ["69 96", "การเงินมั่นคง"],
+  ["19 91", "โดดเด่น เป็นที่เคารพ"], ["35 53", "มีอำนาจสั่งการ"], ["39 93", "มุ่งมั่น ไม่ยอมแพ้"], ["49 94", "ลงมือไว พลิกแพลงเก่ง"],
+  ["55", "การงานก้าวหน้า"], ["99", "ความสำเร็จที่โดดเด่น"],
+];
+const PAIR = new Map(PAIRS.flatMap(([n, text]) => n.split(" ").map((x) => [Number(x), text] as const)));
+export const PAIR_LIST = PAIRS.map(([n, text]) => [n.replace(" ", ", "), text] as const);
+
 const VALUE = new Map(VALUES.flatMap(([n, th, en]) => [...(th + en)].map((c) => [c, n] as const)));
 
 // Marks that sit on another letter can't be shown alone: the site font has no dotted
@@ -86,5 +124,6 @@ export function checkName(input: string, days: DayId[]) {
     { ok: !/[^\p{L}\p{M}\p{N}\s]/u.test(name), good: "ไม่มีสัญลักษณ์พิเศษ ใช้เป็นชื่อบัญชีโซเชียลได้ง่าย", bad: "มีสัญลักษณ์พิเศษ ซึ่งมักใช้ในโดเมนและชื่อบัญชีไม่ได้" },
     { ok: (name.match(/์/g) ?? []).length < 2, good: "ตัวการันต์ไม่เยอะ สะกดตามเสียงได้ง่าย", bad: "มีตัวการันต์หลายตัว คนฟังแล้วอาจสะกดผิดตอนค้นหา" },
   ];
-  return { name, total, hasThai, byDay, brand };
+  const clashes = hasThai ? byDay.filter((d) => d.avoid.length).length : 0;
+  return { name, total, meaning: PAIR.get(total), hasThai, byDay, clashes, brand, brandOk: brand.filter((b) => b.ok).length };
 }

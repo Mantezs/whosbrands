@@ -24,6 +24,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // next/image isn't used, so keep its public resizing endpoint switched off.
   images: { unoptimized: true },
+  // Short address for reels and bios.
+  async redirects() {
+    return [{ source: "/lucky", destination: "/lucky-name-checker", permanent: false }];
+  },
   async headers() {
     return [
       {

@@ -346,6 +346,7 @@ const Pricing = () => (
       Not sure which one fits?{" "}
       <a href={INQUIRY_FORM_URL} target="_blank" rel="noopener noreferrer" className="u">Ask us first</a> · สอบถามก่อนได้เลย
     </p>
+    <p className="ask-first">ถือเรื่องชื่อมงคล? <Link href="/lucky-name-checker" className="u">ตรวจชื่อร้านตามวันเกิดฟรี</Link></p>
   </section>
 );
 
