@@ -55,7 +55,7 @@ const fit = (canvas: HTMLCanvasElement) => {
   return { c, w, h };
 };
 
-/** Sparks over the input. `pop(x, y)` is in the canvas's own pixels. */
+/** Sparks over the input, with the letter just typed floating up. x and y are in the canvas's own pixels. */
 export function createDust(canvas: HTMLCanvasElement) {
   let sparks: Spark[] = [], raf = 0, last = 0;
   const font = getComputedStyle(canvas).fontFamily;
@@ -72,12 +72,12 @@ export function createDust(canvas: HTMLCanvasElement) {
     raf = sparks.length ? requestAnimationFrame(frame) : 0;
   };
   return {
-    pop(x: number, y: number, n = 9) {
+    pop(x: number, y: number, letter: string, n = 9) {
       for (let i = 0; i < n; i++) {
         const a = rand(-Math.PI, 0), v = rand(50, 190);
         sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rand(3, 9), age: 0, life: rand(0.5, 1.1), color: colors[i % 4], spin: rand(0, TAU), drag: 0.95, fall: 120 });
       }
-      sparks.push({ x, y: y - 14, vx: rand(-16, 16), vy: rand(-80, -50), r: rand(17, 24), age: 0, life: 1.2, color: colors[0], spin: 0, text: RUNES[Math.floor(Math.random() * RUNES.length)], drag: 0.98, fall: 0 });
+      if (letter.trim()) sparks.push({ x, y: y - 14, vx: rand(-16, 16), vy: rand(-80, -55), r: 26, age: 0, life: 1.2, color: colors[0], spin: 0, text: letter, drag: 0.98, fall: 0 });
       if (sparks.length > 220) sparks = sparks.slice(-220);
       if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
     },

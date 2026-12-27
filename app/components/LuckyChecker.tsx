@@ -74,8 +74,10 @@ export default function LuckyChecker() {
     // Stars from where the next letter goes.
     const c = dustCanvas.current.getContext("2d")!, s = getComputedStyle(el), a = el.getBoundingClientRect(), b = dustCanvas.current.getBoundingClientRect();
     c.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
-    const wide = c.measureText(el.value.slice(0, el.selectionStart ?? undefined)).width;
-    dust.current?.pop(a.left - b.left + Math.min(parseFloat(s.paddingLeft) + wide, a.width - 14), a.top - b.top + a.height / 2);
+    const before = el.value.slice(0, el.selectionStart ?? undefined), wide = c.measureText(before).width;
+    // The letter just typed. A Thai mark can't stand alone, so it comes with the letter it sits on.
+    const letter = before.match(/[^ัำิ-ฺ็-๎][ัำิ-ฺ็-๎]*$/u)?.[0] ?? "";
+    dust.current?.pop(a.left - b.left + Math.min(parseFloat(s.paddingLeft) + wide, a.width - 14), a.top - b.top + a.height / 2, letter);
   };
 
   const check = (e: React.FormEvent) => {
