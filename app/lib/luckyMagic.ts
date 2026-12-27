@@ -93,7 +93,7 @@ export function createWheel(canvas: HTMLCanvasElement, moving: () => boolean) {
   let sparks: Spark[] = [];
   let mode: "idle" | "cast" | "done" = "idle";
   let t0 = 0, last = 0, clock = 0, raf = 0, seen = true, flash = 0;
-  let landed = 0, finish: (() => void) | null = null;
+  let landed = 0, burstDone = false, timer = 0, finish: (() => void) | null = null;
   const pulse = Array(8).fill(0);
 
   // Marks can't stand alone, so they ride on อ, the way Thais write them out.
@@ -254,6 +254,7 @@ export function createWheel(canvas: HTMLCanvasElement, moving: () => boolean) {
   const still = () => { cancelAnimationFrame(raf); raf = 0; sparks = []; flash = 0; draw(performance.now()); };
   const complete = () => {
     mode = "done";
+    clearTimeout(timer);
     const f = finish;
     finish = null;
     f?.();
@@ -273,7 +274,7 @@ export function createWheel(canvas: HTMLCanvasElement, moving: () => boolean) {
         pulse[group] = 1;
         burst(x, y, 9, 130, bad ? [RED, PINK] : [GOLD, "#fff"]);
       }
-      if (t > settle() && flash < 0.01 && t - dt <= settle()) { flash = 1; burst(g.cx, g.cy, 90, 420, [GOLD, "#fff", PINK, GREEN]); }
+      if (t > settle() && !burstDone) { burstDone = true; flash = 1; burst(g.cx, g.cy, 90, 420, [GOLD, "#fff", PINK, GREEN]); }
       if (t > settle() + END) complete();
     }
     raf = requestAnimationFrame(frame);
@@ -295,7 +296,7 @@ export function createWheel(canvas: HTMLCanvasElement, moving: () => boolean) {
   return {
     /** Show a name without the ceremony. */
     set(cast: Cast, done: boolean) {
-      if (mode === "cast") { if (cast.name === show.name) return; finish = null; }
+      if (mode === "cast") { if (cast.name === show.name) return; finish = null; clearTimeout(timer); }
       load(cast);
       mode = done ? "done" : "idle";
       run();
@@ -307,10 +308,14 @@ export function createWheel(canvas: HTMLCanvasElement, moving: () => boolean) {
       mode = "cast";
       if (!moving()) { complete(); still(); return; }
       t0 = performance.now();
+      burstDone = false;
+      // Browsers pause animation in a background tab. The result comes either way.
+      clearTimeout(timer);
+      timer = window.setTimeout(() => { if (mode === "cast") complete(); }, (settle() + END + 0.5) * 1000);
       if (!raf) { last = t0; raf = requestAnimationFrame(frame); }
     },
     skip() { if (mode === "cast") { sparks = []; flash = 0.6; complete(); } },
     run,
-    stop() { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); },
+    stop() { cancelAnimationFrame(raf); clearTimeout(timer); io.disconnect(); ro.disconnect(); },
   };
 }
