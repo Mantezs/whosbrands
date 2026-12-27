@@ -46,7 +46,7 @@ export default function Showcase() {
       </div>
       <div className="show-row">
         <div className="guide label">
-          <p className="muted">Names we’ve made</p>
+          <h2>Names we’ve made · ผลงาน</h2>
           <ol>
             {WORKS.map((w, i) => (
               <li key={w.slug}>
@@ -62,17 +62,20 @@ export default function Showcase() {
             <div className="turner" style={{ transform: `rotateY(${turn * -180}deg)` }}>
               {sides.map((s, i) => (
                 <div key={i} className={`side side-${i}`}>
-                  <img src={WORKS[s].img} alt="" />
+                  <img src={WORKS[s].img} alt={`${WORKS[s].name}, ตัวอย่างงานตั้งชื่อแบรนด์${WORKS[s].categoryTh} โดย Whosbrand`} />
                 </div>
               ))}
             </div>
           </Tilt>
         </Link>
         <div className="show-now">
-          <p className="label muted">{work.category}</p>
+          <p className="label muted">{work.category} · {work.categoryTh}</p>
           <p className="h3">{work.name}</p>
           <p className="muted show-story">{work.story}</p>
-          <button type="button" className="chip label" onClick={() => show((at + 1) % WORKS.length)}>Next name →</button>
+          <div className="show-btns label">
+            <Link href={`/work/${work.slug}`} className="chip">Read the story →</Link>
+            <button type="button" className="pill" onClick={() => show((at + 1) % WORKS.length)}>Next name</button>
+          </div>
         </div>
       </div>
     </div>

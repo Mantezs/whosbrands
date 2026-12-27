@@ -1,40 +1,97 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Check, TriangleAlert } from "lucide-react";
-import { DAYS, checkName, colorsFor, dayFromBirth, sharedLetters, showLetters, type DayId } from "../lib/luckyName";
+import { useEffect, useRef, useState } from "react";
+import { Check, Info, Sparkles, TriangleAlert } from "lucide-react";
+import { DAYS, avoidGroup, checkName, colorsFor, dayFromBirth, needsReading, sharedLetters, showLetters, type DayId } from "../lib/luckyName";
+import { createDust, createWheel } from "../lib/luckyMagic";
+import { TONES } from "../lib/luckyNumbers";
+import { thaiReading } from "../lib/thaiReading";
+import { motionOn, onPrefChange } from "./Toggles";
 
 const MAX = 5;
 const Row = ({ ok, children }: { ok: boolean; children: React.ReactNode }) => (
   <p className={ok ? "good" : "bad"}>{ok ? <Check size={18} /> : <TriangleAlert size={18} />}<span>{children}</span></p>
 );
 const Swatch = ({ hex }: { hex: string }) => <i className="swatch" style={{ background: hex }} aria-hidden="true" />;
+const toNames = (text: string) => [...new Set(text.split(/[,\n]/).map((n) => n.trim()).filter(Boolean))].slice(0, MAX);
 
 // Runs in the browser only. A name leaves the page only if the visitor copies the link,
 // and it sits after the # there, which browsers don't send to the server.
 export default function LuckyChecker() {
   const [text, setText] = useState("");
   const [days, setDays] = useState<DayId[]>([]);
+  const [readings, setReadings] = useState<Record<string, string>>({}); // corrected Thai readings
+  const [phase, setPhase] = useState<"idle" | "cast" | "done">("idle");
   const [open, setOpen] = useState(0);
   const [birth, setBirth] = useState({ date: "", time: "" });
+  const [note, setNote] = useState("");
   const [copied, setCopied] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const dustCanvas = useRef<HTMLCanvasElement>(null);
+  const wheelCanvas = useRef<HTMLCanvasElement>(null);
+  const dust = useRef<ReturnType<typeof createDust> | null>(null);
+  const wheel = useRef<ReturnType<typeof createWheel> | null>(null);
+
+  useEffect(() => {
+    const d = (dust.current = createDust(dustCanvas.current!));
+    const w = (wheel.current = createWheel(wheelCanvas.current!, motionOn));
+    const unsub = onPrefChange(w.run);
+    return () => { unsub(); d.stop(); w.stop(); };
+  }, []);
 
   useEffect(() => {
     const q = new URLSearchParams(location.hash.slice(1));
+    const name = q.get("n")?.slice(0, 200);
+    if (!name) return;
     const known = (q.get("d") ?? "").split(",").filter((d): d is DayId => DAYS.some((x) => x.id === d));
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the link is only readable in the browser
-    if (q.get("n")) setText(q.get("n")!.slice(0, 200));
-    if (known.length) setDays(known);
+    setText(name);
+    setDays(known);
+    setReadings(Object.fromEntries(q.getAll("r").map((r) => r.split("|")).filter((r) => r.length === 2)));
+    setPhase("done");
   }, []);
 
-  const names = [...new Set(text.split(/[,\n]/).map((n) => n.trim()).filter(Boolean))].slice(0, MAX);
-  const results = days.length ? names.map((n) => checkName(n, days)) : [];
-  const result = results[Math.min(open, results.length - 1)];
-  const shared = days.length ? sharedLetters(days) : null;
+  const names = toNames(text);
+  const all = names.map((n) => checkName(n, days, readings[n]));
+  const current = all[Math.min(open, all.length - 1)];
+  const results = phase === "done" ? all : [];
+  const result = results.length ? current : undefined;
+  const shared = result && days.length ? sharedLetters(days) : null;
   const born = dayFromBirth(birth.date, birth.time);
-  const toggle = (id: DayId) => setDays((d) => (d.includes(id) ? d.filter((x) => x !== id) : [...d, id]));
+  const toggle = (id: DayId) => { setDays((d) => (d.includes(id) ? d.filter((x) => x !== id) : [...d, id])); setCopied(""); };
+
+  // The wheel follows what is typed and picked.
+  const name = current?.name ?? "", reading = current?.reading ?? "", total = current?.total ?? 0;
+  const avoid = days.map(avoidGroup).join();
+  useEffect(() => {
+    if (phase === "cast") return;
+    wheel.current?.set({ name, reading, total, avoid: avoid ? avoid.split(",").map(Number) : [] }, phase === "done");
+  }, [name, reading, total, avoid, phase]);
+
+  const type = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const el = e.target, longer = el.value.length > text.length;
+    setText(el.value); setOpen(0); setPhase("idle"); setCopied(""); setNote("");
+    if (!longer || !motionOn() || !dustCanvas.current) return;
+    // Stars from where the next letter goes.
+    const c = dustCanvas.current.getContext("2d")!, s = getComputedStyle(el), a = el.getBoundingClientRect(), b = dustCanvas.current.getBoundingClientRect();
+    c.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    const wide = c.measureText(el.value.slice(0, el.selectionStart ?? undefined)).width;
+    dust.current?.pop(a.left - b.left + Math.min(parseFloat(s.paddingLeft) + wide, a.width - 14), a.top - b.top + a.height / 2);
+  };
+
+  const check = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (phase === "cast") return;
+    if (!current) { setNote("พิมพ์ชื่อก่อน แล้วกดตรวจอีกครั้ง"); input.current?.focus(); return; }
+    setNote(""); setCopied(""); setPhase("cast");
+    input.current?.blur(); // puts a phone's keyboard away
+    wheelCanvas.current?.scrollIntoView({ block: "center", behavior: motionOn() ? "smooth" : "instant" });
+    wheel.current?.cast({ name, reading, total, avoid: days.map(avoidGroup) }, () => setPhase("done"));
+  };
 
   const copy = async () => {
-    const url = `${location.origin}${location.pathname}#${new URLSearchParams({ n: names.join(","), d: days.join(",") })}`;
+    const q = new URLSearchParams({ n: names.join(","), d: days.join(",") });
+    names.forEach((n) => { if (readings[n] !== undefined && needsReading(n)) q.append("r", `${n}|${readings[n]}`); });
+    const url = `${location.origin}${location.pathname}#${q}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied("คัดลอกลิงก์แล้ว ส่งให้หุ้นส่วนได้เลย");
@@ -45,35 +102,47 @@ export default function LuckyChecker() {
 
   return (
     <div className="lucky">
-      <label className="lucky-name">
-        <b>ชื่อร้าน ชื่อแบรนด์ หรือชื่อบริษัท</b>
-        <input value={text} onChange={(e) => { setText(e.target.value); setOpen(0); setCopied(""); }} maxLength={200} placeholder="เช่น ละไมเล, ตำลานทอง" autoComplete="off" />
-        <small className="muted">เทียบได้ {MAX} ชื่อ คั่นด้วยเครื่องหมาย , ไม่ต้องใส่คำว่า บริษัท หรือ จำกัด</small>
-      </label>
-      <fieldset>
-        <legend><b>วันเกิดเจ้าของ</b> <small className="muted">มีหุ้นส่วน เลือกได้หลายวัน</small></legend>
-        <div className="lucky-days">
-          {DAYS.map((d) => (
-            <button key={d.id} type="button" aria-pressed={days.includes(d.id)} onClick={() => { toggle(d.id); setCopied(""); }}>{d.day}</button>
-          ))}
-        </div>
-        <details className="lucky-birth">
-          <summary>ไม่รู้ว่าเกิดวันอะไร?</summary>
-          <div>
-            <label>วันเดือนปีเกิด<input type="date" value={birth.date} onChange={(e) => setBirth({ ...birth, date: e.target.value })} /></label>
-            <label>เวลาเกิด ถ้ารู้<input type="time" value={birth.time} onChange={(e) => setBirth({ ...birth, time: e.target.value })} /></label>
-            {born && (
-              <button type="button" className="btn" disabled={days.includes(born)} onClick={() => toggle(born)}>
-                {days.includes(born) ? "เลือกแล้ว: " : "ใช้ "}{DAYS.find((d) => d.id === born)!.day}
-              </button>
-            )}
+      <form onSubmit={check}>
+        <div className="lucky-name">
+          <label htmlFor="lucky-name"><b>ชื่อร้าน ชื่อแบรนด์ หรือชื่อบริษัท</b></label>
+          <div className="lucky-field">
+            <input id="lucky-name" ref={input} value={text} onChange={type} maxLength={200} placeholder="เช่น ละไมเล, jozzbrewery" autoComplete="off" autoCapitalize="off" spellCheck={false} enterKeyHint="go" aria-describedby="lucky-hint" />
+            <canvas ref={dustCanvas} aria-hidden="true" />
           </div>
-          <small className="muted">ทางโหราศาสตร์ไทยเริ่มวันใหม่ตอน 6 โมงเช้า และวันพุธแบ่งกลางคืนตั้งแต่ 6 โมงเย็น</small>
-        </details>
-      </fieldset>
+          <small id="lucky-hint" className="muted">ได้ทั้งไทยและอังกฤษ เทียบได้ {MAX} ชื่อ คั่นด้วยเครื่องหมาย , ไม่ต้องใส่คำว่า บริษัท หรือ จำกัด</small>
+        </div>
+        <fieldset>
+          <legend><b>วันเกิดเจ้าของ</b> <small className="muted">มีหุ้นส่วน เลือกได้หลายวัน</small></legend>
+          <div className="lucky-days">
+            {DAYS.map((d) => (
+              <button key={d.id} type="button" aria-pressed={days.includes(d.id)} onClick={() => toggle(d.id)}>{d.day}</button>
+            ))}
+          </div>
+          <details className="lucky-birth">
+            <summary>ไม่รู้ว่าเกิดวันอะไร?</summary>
+            <div>
+              <label>วันเดือนปีเกิด<input type="date" value={birth.date} onChange={(e) => setBirth({ ...birth, date: e.target.value })} /></label>
+              <label>เวลาเกิด ถ้ารู้<input type="time" value={birth.time} onChange={(e) => setBirth({ ...birth, time: e.target.value })} /></label>
+              {born && (
+                <button type="button" className="btn" disabled={days.includes(born)} onClick={() => toggle(born)}>
+                  {days.includes(born) ? "เลือกแล้ว: " : "ใช้ "}{DAYS.find((d) => d.id === born)!.day}
+                </button>
+              )}
+            </div>
+            <small className="muted">ทางโหราศาสตร์ไทยเริ่มวันใหม่ตอน 6 โมงเช้า และวันพุธแบ่งกลางคืนตั้งแต่ 6 โมงเย็น</small>
+          </details>
+        </fieldset>
+        <div className="lucky-go">
+          <button type="submit" className="btn spell" aria-disabled={phase === "cast"}><Sparkles size={20} />{phase === "cast" ? "กำลังตรวจ" : "ตรวจชื่อ"}</button>
+          <span role="status" className="muted">{note}</span>
+        </div>
+      </form>
+
+      <div className={`lucky-stage ${phase}`} onClick={() => wheel.current?.skip()}>
+        <canvas ref={wheelCanvas} aria-hidden="true" />
+      </div>
 
       <div aria-live="polite" className="lucky-result">
-        {!result && !shared && <p className="muted">พิมพ์ชื่อและเลือกวันเกิด ผลจะขึ้นตรงนี้ทันที</p>}
         {results.length > 1 && (
           <table className="lucky-table lucky-compare">
             <thead><tr><th>ชื่อ</th><th>อักษรกาลกิณี</th><th>ผลรวม</th><th>จำง่าย</th></tr></thead>
@@ -81,8 +150,8 @@ export default function LuckyChecker() {
               {results.map((r, i) => (
                 <tr key={r.name} aria-selected={r === result}>
                   <td><button type="button" className="u" onClick={() => setOpen(i)}>{r.name}</button></td>
-                  <td>{!r.hasThai ? "ใช้คำอ่านไทย" : r.clashes ? `ชน ${r.clashes} จาก ${days.length} วัน` : "ไม่มี"}</td>
-                  <td>{r.total}</td>
+                  <td>{!days.length ? "เลือกวันเกิด" : !r.hasThai ? "ใส่คำอ่านไทย" : r.clashes ? `ชน ${r.clashes} จาก ${days.length} วัน` : "ไม่มี"}</td>
+                  <td>{r.total || "–"}{r.meaning && <small className="muted"> {TONES[r.meaning.tone]}</small>}</td>
                   <td>{r.brandOk}/{r.brand.length}</td>
                 </tr>
               ))}
@@ -90,10 +159,17 @@ export default function LuckyChecker() {
           </table>
         )}
         {result && (
-          <div className="lucky-out">
+          <div className="lucky-out" key={result.name}>
             <section>
               <h2 className="h3">{result.name}: ตามความเชื่อ</h2>
-              {!result.hasThai && <p>ตำราทักษาใช้กับตัวอักษรไทย ลองพิมพ์ชื่อตามคำอ่านภาษาไทยเพื่อดูอักษรกาลกิณี</p>}
+              {result.guessed && (
+                <label className="lucky-read">
+                  <b>คำอ่านไทย</b>
+                  <input value={readings[result.name] ?? thaiReading(result.name)} onChange={(e) => { setReadings({ ...readings, [result.name]: e.target.value }); setCopied(""); }} maxLength={120} autoComplete="off" />
+                  <small className="muted">{result.reading ? "เราเดาคำอ่านให้ ถ้าไม่ตรงแก้ได้เลย ผลจะเปลี่ยนตาม" : "เราอ่านชื่อนี้ไม่ได้ พิมพ์คำอ่านเป็นภาษาไทยเพื่อดูผล"}</small>
+                </label>
+              )}
+              {!days.length && <p>เลือกวันเกิดเจ้าของด้านบน เพื่อดูอักษรกาลกิณีและสีมงคล</p>}
               {result.hasThai && result.byDay.map((d) => (
                 <div key={d.day} className="lucky-day">
                   <Row ok={!d.avoid.length}>
@@ -102,8 +178,17 @@ export default function LuckyChecker() {
                   <ul>{d.roles.map((r) => <li key={r.name}><b>{r.name}</b> ({r.meaning}): {showLetters(r.letters)}</li>)}</ul>
                 </div>
               ))}
-              <p>ผลรวมเลขศาสตร์: <b className="h2">{result.total}</b>{result.meaning && ` ${result.meaning}`}</p>
-              {!result.meaning && <p className="muted">ผลรวมนี้ไม่อยู่ในรายการเลขคู่มงคลที่เราใช้อ้างอิง ไม่ได้แปลว่าไม่ดี แต่ละสำนักให้ความหมายไม่เหมือนกัน</p>}
+              {result.meaning && (
+                <div className={`lucky-sum is-${result.meaning.tone}`}>
+                  <b>{result.total}</b>
+                  <p><span className="tag">{TONES[result.meaning.tone]}</span>{result.meaning.text}</p>
+                </div>
+              )}
+              {result.meaning && (
+                <p className="lucky-note muted"><Info size={16} /><span>
+                  {result.meaning.n !== result.total && `ผลรวมเกิน 100 จึงดูจากเลข ${result.meaning.n} `}ผลรวมคิดจากตัวอักษรที่พิมพ์ แต่ละสำนักให้ความหมายไม่เหมือนกัน
+                </span></p>
+              )}
             </section>
             <section>
               <h2 className="h3">{result.name}: ตามหลักการตั้งชื่อแบรนด์</h2>

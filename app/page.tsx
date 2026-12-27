@@ -122,47 +122,7 @@ const Statement = () => (
         </p>
         <div className="btns">
           <a href="#pricing" className="btn" data-cursor="Let’s go">Start your brand · เริ่มสร้างแบรนด์ <span className="arrow">→</span></a>
-          <a href="#work" className="btn ghost">See our work</a>
         </div>
-      </div>
-    </div>
-  </Scene>
-);
-
-const Portfolio = () => (
-  <Scene id="work" className="gallery">
-    <div className="track">
-      <div className="panel lead" data-panel>
-        <p className="label muted">Selected work · ผลงาน</p>
-        <div>
-          <h2 className="huge">Names we’ve made</h2>
-          <p className="lede">Every brand below started as a conversation. Here’s what came out the other side.</p>
-        </div>
-        <p className="label muted">{WORKS.length} names</p>
-      </div>
-      {WORKS.map((w, i) => (
-        <Link key={w.slug} href={`/work/${w.slug}`} className="panel" data-panel data-cursor="The story">
-          <div className="info label">
-            <span>{String(i + 1).padStart(2, "0")} / {w.category}</span>
-            <span className="muted">{w.categoryTh}</span>
-          </div>
-          <div className="bend">
-            <Tilt className="cover" max={9}>
-              <img src={w.img} alt={`${w.name} — ตัวอย่างงานตั้งชื่อแบรนด์${w.categoryTh} โดย Whosbrand`} loading="lazy" />
-              <span className="cover-tag label">{w.tag}</span>
-            </Tilt>
-          </div>
-          <div className="panel-foot">
-            <h3 className="h1">{w.name}</h3>
-            <p className="muted">{w.story}</p>
-            <span className="label go">Read the story <span className="arrow">→</span></span>
-          </div>
-        </Link>
-      ))}
-      <div className="panel lead" data-panel>
-        <p className="label muted">Next</p>
-        <h3 className="huge">Yours?</h3>
-        <a href="#pricing" className="btn" data-cursor="Let’s go">Start your brand <span className="arrow">→</span></a>
       </div>
     </div>
   </Scene>
@@ -423,7 +383,6 @@ export default function Page() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <Hero />
       <Statement />
-      <Portfolio />
       <Services />
       <Process />
       <Stats />

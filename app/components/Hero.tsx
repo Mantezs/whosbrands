@@ -254,7 +254,7 @@ export default function Hero() {
   const work = pick === null ? null : WORKS[pick];
 
   return (
-    <Scene id="top" className="hero" steps={12} data-tone="clear">
+    <Scene id="top" className="hero" steps={12} data-tone="clear" outside={<span id="work" className="work-at" data-spy />}>
       <div ref={root} className="hero-in">
         <div className="hero-first">
           <div className="front">

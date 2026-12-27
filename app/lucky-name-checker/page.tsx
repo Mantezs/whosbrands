@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import LuckyChecker from "../components/LuckyChecker";
 import { Breadcrumbs, CtaBox } from "../components/Subpage";
-import { DAYS, PAIR_LIST, ROLES, VALUES, avoidLetters, showLetters } from "../lib/luckyName";
+import { DAYS, ROLES, VALUES, avoidLetters, showLetters } from "../lib/luckyName";
+import { ALL_NUMBERS, TONES } from "../lib/luckyNumbers";
 import { SITE_URL } from "../lib/site";
 
 const TITLE = "ตรวจชื่อร้านมงคล ชื่อแบรนด์ ชื่อบริษัท ตามวันเกิด ฟรี | Whosbrand";
@@ -35,7 +36,7 @@ const FAQ = [
   },
   {
     q: "ชื่อภาษาอังกฤษดูอักษรกาลกิณีได้ไหม?",
-    a: "ตำราทักษาใช้กับตัวอักษรไทย จึงควรพิมพ์ชื่อตามคำอ่านภาษาไทย ส่วนผลรวมเลขศาสตร์คำนวณจากตัวอักษรภาษาอังกฤษได้",
+    a: "ได้ ตำราทักษาใช้กับตัวอักษรไทย เครื่องมือจึงเดาคำอ่านไทยให้ก่อน แล้วคุณแก้ให้ตรงกับที่ร้านอ่านจริงได้ ส่วนผลรวมเลขศาสตร์คำนวณจากตัวอักษรภาษาอังกฤษโดยตรง",
   },
   {
     q: "หุ้นส่วนเกิดคนละวัน ตั้งชื่อร้านยังไง?",
@@ -105,12 +106,19 @@ export default function LuckyNamePage() {
         <h2 className="h2">ความหมายของผลรวม</h2>
         <p>
           บวกค่าของทุกตัวอักษรในชื่อ เช่น ละไมเล คือ 6 + 4 + 9 + 5 + 2 + 6 = 32
-          ความหมายด้านล่างมาจากรายการเลขคู่มงคลที่ใช้กันทั่วไป ผลรวมที่ไม่อยู่ในตารางไม่ได้แปลว่าไม่ดี
+          ถ้าเกิน 100 ให้ดูสองหลักท้าย เช่น 135 ดูที่ 35 ส่วน 101 ถึง 109 ให้ตัดเลขศูนย์ออก เช่น 105 ดูที่ 15
         </p>
+        <p>
+          เลขคู่มงคลมาจากรายการของ Sanook เลขที่เหลือเรียบเรียงจากความหมายเลข 1 ถึง 100 ของไทยรัฐ
+          ซึ่งเป็นความหมายของตัวเลขทั่วไป ไม่ได้เขียนไว้สำหรับชื่อร้านโดยเฉพาะ
+        </p>
+        <details>
+          <summary>ดูความหมายทุกเลข 1 ถึง 100</summary>
         <table className="lucky-table">
           <thead><tr><th>ผลรวม</th><th>ความหมายตามความเชื่อ</th></tr></thead>
-          <tbody>{PAIR_LIST.map(([n, text]) => <tr key={n}><td>{n}</td><td>{text}</td></tr>)}</tbody>
+          <tbody>{ALL_NUMBERS.map((m) => <tr key={m.n}><td>{m.n}</td><td><b>{TONES[m.tone]}</b> {m.text}</td></tr>)}</tbody>
         </table>
+        </details>
 
         <h2 className="h2">สีมงคลสำหรับโลโก้</h2>
         <p>
@@ -139,6 +147,8 @@ export default function LuckyNamePage() {
           <li><a className="u" target="_blank" rel="noopener noreferrer" href="https://www.ktc.co.th/article/knowledge/business/restuarant-name-lucky">KTC: ชื่อร้านมงคลและค่าตัวอักษรตามหลักเลขศาสตร์</a></li>
           <li><a className="u" target="_blank" rel="noopener noreferrer" href="https://www.sanook.com/horoscope/337370/">Sanook: ความหมายเลขคู่มงคล</a></li>
           <li><a className="u" target="_blank" rel="noopener noreferrer" href="https://www.sanook.com/horoscope/63273/">Sanook: สีตามวันเกิดและภูมิทักษา</a></li>
+          <li><a className="u" target="_blank" rel="noopener noreferrer" href="https://www.thairath.co.th/horoscope/belief/2835688">ไทยรัฐ: ความหมายเลข 1 ถึง 100</a></li>
+          <li><a className="u" target="_blank" rel="noopener noreferrer" href="https://www.lazada.co.th/blog/ตั้งชื่อร้านมงคล">Lazada: วิธีดูผลรวมที่เกิน 100</a></li>
         </ul>
         <p className="label muted">เครื่องมือนี้อธิบายความเชื่อตามตำรา ไม่ได้รับรองผลด้านโชคลาภหรือยอดขาย และไม่ใช่การตรวจเครื่องหมายการค้า</p>
       </div>

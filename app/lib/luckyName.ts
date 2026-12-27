@@ -1,3 +1,6 @@
+import { numberMeaning } from "./luckyNumbers";
+import { plainLatin, thaiReading } from "./thaiReading";
+
 // Belief-based name check: letters to avoid by birth day (ทักษาปกรณ์) and letter values
 // (เลขศาสตร์). These are traditions, not facts, and schools differ, so the page shows
 // the result without promising luck or money.
@@ -76,18 +79,6 @@ export const VALUES: [number, string, string][] = [
   [8, "ผฝพฟย็", "FP"],
   [9, "ฎฐไ์", ""],
 ];
-// What Sanook lists for lucky pairs. Totals outside this list get no verdict.
-const PAIRS: [string, string][] = [
-  ["14 41", "การเจรจาน่าเชื่อถือ"], ["22", "มีเสน่ห์ คนรอบข้างเอ็นดู"], ["26 62", "อบอุ่น มีรสนิยม"],
-  ["29 92", "เข้ากับคนง่าย ปรับตัวเก่ง"], ["44", "พูดแล้วขายได้"], ["46 64", "ร่าเริง คุยสนุก"], ["66", "มีเสน่ห์ หาเงินเก่ง"],
-  ["15 51", "มีเหตุผล น่าเชื่อถือ"], ["16 61", "มองการณ์ไกล วางแผนเก่ง"], ["36 63", "ฉลาด มีไอเดีย แก้ปัญหาเก่ง"],
-  ["24 42", "การเงินคล่องตัว"], ["56 65", "ความมั่งคั่งและโชคลาภ"], ["59 95", "โชคและโอกาสที่ไม่คาดคิด"], ["69 96", "การเงินมั่นคง"],
-  ["19 91", "โดดเด่น เป็นที่เคารพ"], ["35 53", "มีอำนาจสั่งการ"], ["39 93", "มุ่งมั่น ไม่ยอมแพ้"], ["49 94", "ลงมือไว พลิกแพลงเก่ง"],
-  ["55", "การงานก้าวหน้า"], ["99", "ความสำเร็จที่โดดเด่น"],
-];
-const PAIR = new Map(PAIRS.flatMap(([n, text]) => n.split(" ").map((x) => [Number(x), text] as const)));
-export const PAIR_LIST = PAIRS.map(([n, text]) => [n.replace(" ", ", "), text] as const);
-
 const VALUE = new Map(VALUES.flatMap(([n, th, en]) => [...(th + en)].map((c) => [c, n] as const)));
 
 // Marks that sit on another letter can't be shown alone: the site font has no dotted
@@ -101,12 +92,23 @@ export const showLetters = (letters: Iterable<string>) => [...letters].map((c) =
 
 export type DayResult = { day: string; avoid: string[]; roles: { name: string; meaning: string; letters: string[] }[] };
 
-export function checkName(input: string, days: DayId[]) {
+/** The wheel in ทักษา order, for drawing it, and which part of it a letter belongs to. */
+export const WHEEL_IDS = WHEEL.map((d) => d.id);
+export const groupOf = (c: string) => WHEEL.findIndex((g) => g.letters.includes(c));
+export const avoidGroup = (day: DayId) => WHEEL.indexOf(groupFor(day, KALI));
+
+const THAI = /[ก-๎]/;
+/** Needs a Thai reading before the Thai letter tradition can be applied: anything not written wholly in Thai. */
+export const needsReading = (name: string) => /[^\P{L}ก-๎]/u.test(name);
+
+export function checkName(input: string, days: DayId[], typed?: string) {
   const name = input.normalize("NFC").trim();
-  const chars = [...name.toUpperCase()];
-  const uniq = [...new Set(chars)];
-  const hasThai = /[ก-๎]/.test(name);
-  const total = chars.reduce((sum, c) => sum + (VALUE.get(c) ?? 0), 0);
+  const chars = [...plainLatin(name).toUpperCase()];
+  const guessed = needsReading(name);
+  const reading = guessed ? (typed ?? thaiReading(name)) : name;
+  const uniq = [...new Set(reading)];
+  const hasThai = THAI.test(reading);
+  const total = chars.reduce((sum, c) => sum + (VALUE.get(c) ?? (/[0-9]/.test(c) ? Number(c) : 0)), 0);
 
   const byDay: DayResult[] = days.map((id) => ({
     day: WHEEL.find((d) => d.id === id)!.day,
@@ -122,8 +124,8 @@ export function checkName(input: string, days: DayId[]) {
     { ok: length <= 12, good: `ยาว ${length} ตัวอักษร สั้นพอจะจำและใส่ในโลโก้`, bad: `ยาว ${length} ตัวอักษร ลองหาชื่อเล่นหรือตัดให้สั้นลง` },
     { ok: !/[0-9๐-๙]/.test(name), good: "ไม่มีตัวเลข บอกต่อปากต่อปากได้ง่าย", bad: "มีตัวเลข คนฟังอาจไม่แน่ใจว่าต้องพิมพ์เลขหรือตัวหนังสือ" },
     { ok: !/[^\p{L}\p{M}\p{N}\s]/u.test(name), good: "ไม่มีสัญลักษณ์พิเศษ ใช้เป็นชื่อบัญชีโซเชียลได้ง่าย", bad: "มีสัญลักษณ์พิเศษ ซึ่งมักใช้ในโดเมนและชื่อบัญชีไม่ได้" },
-    { ok: (name.match(/์/g) ?? []).length < 2, good: "ตัวการันต์ไม่เยอะ สะกดตามเสียงได้ง่าย", bad: "มีตัวการันต์หลายตัว คนฟังแล้วอาจสะกดผิดตอนค้นหา" },
+    ...(THAI.test(name) ? [{ ok: (name.match(/์/g) ?? []).length < 2, good: "ตัวการันต์ไม่เยอะ สะกดตามเสียงได้ง่าย", bad: "มีตัวการันต์หลายตัว คนฟังแล้วอาจสะกดผิดตอนค้นหา" }] : []),
   ];
   const clashes = hasThai ? byDay.filter((d) => d.avoid.length).length : 0;
-  return { name, total, meaning: PAIR.get(total), hasThai, byDay, clashes, brand, brandOk: brand.filter((b) => b.ok).length };
+  return { name, total, meaning: numberMeaning(total), reading, guessed, hasThai, byDay, clashes, brand, brandOk: brand.filter((b) => b.ok).length };
 }

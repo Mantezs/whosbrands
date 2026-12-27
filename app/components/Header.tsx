@@ -23,10 +23,14 @@ function useCurrent() {
   useEffect(() => {
     if (path !== "/") return;
     const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setSection(e.target.id)),
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) setSection(e.target.id);
+        // Back up out of the names, which sit inside the opening scene.
+        else if (e.target.hasAttribute("data-spy") && e.boundingClientRect.top > 0) setSection("top");
+      }),
       { rootMargin: "-45% 0px -50% 0px" }
     );
-    document.querySelectorAll("section[id]").forEach((s) => io.observe(s));
+    document.querySelectorAll("section[id], [data-spy]").forEach((s) => io.observe(s));
     return () => io.disconnect();
   }, [path]);
   if (path === "/") return `/#${section}`;

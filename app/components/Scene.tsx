@@ -8,19 +8,21 @@ import { motionOn, onPrefChange } from "./Toggles";
 //   data-at  which of `steps` equal parts we are in
 // and CSS does the rest. Nothing runs when motion is off.
 //
-// Inside a scene, a `data-goto="n"` element scrolls to step n when clicked, and
-// a `data-panel` element is scrolled into view when the keyboard focuses it.
+// Inside a scene, a `data-goto="n"` element scrolls to step n when clicked.
 export default function Scene({
   children,
   steps = 1,
   reading = false,
   className = "",
+  outside,
   ...rest
 }: {
   children: React.ReactNode;
   steps?: number;
   /** Not pinned: progress runs as the block passes through the middle of the screen. */
   reading?: boolean;
+  /** Placed in the section itself, not in the pinned part. */
+  outside?: React.ReactNode;
 } & React.HTMLAttributes<HTMLElement>) {
   const ref = useRef<HTMLElement>(null);
 
@@ -65,31 +67,21 @@ export default function Scene({
       const step = (e.target as Element).closest<HTMLElement>("[data-goto]");
       if (step && motionOn() && el.offsetHeight > window.innerHeight * 1.5) go((Number(step.dataset.goto) + 0.5) / steps, "smooth");
     };
-    const focus = (e: FocusEvent) => {
-      const t = e.target as HTMLElement;
-      const panel = t.closest<HTMLElement>("[data-panel]");
-      const travel = (panel?.parentElement?.scrollWidth ?? 0) - window.innerWidth;
-      if (!panel || travel <= 0 || !motionOn() || !t.matches(":focus-visible")) return;
-      go(Math.max(0, Math.min(1, (panel.offsetLeft - (window.innerWidth - panel.offsetWidth) / 2) / travel)), "instant");
-    };
-
     const io = new IntersectionObserver(([e]) => { near = e.isIntersecting; run(); }, { rootMargin: "20% 0px" });
     io.observe(el);
     const unsub = onPrefChange(run);
     el.addEventListener("click", click);
-    el.addEventListener("focusin", focus);
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
       unsub();
       el.removeEventListener("click", click);
-      el.removeEventListener("focusin", focus);
     };
   }, [steps, reading]);
 
   return (
     <section ref={ref} className={`scene ${className}`} data-at="0" {...rest}>
-      {reading ? children : <div className="pin">{children}</div>}
+      {outside}{reading ? children : <div className="pin">{children}</div>}
     </section>
   );
 }
