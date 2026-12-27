@@ -261,6 +261,9 @@ export default function Hero() {
             <div className="hero-intro">
               <h1 className="label">รับคิดชื่อแบรนด์ · ตั้งชื่อแบรนด์<br />Brand Naming Studio Bangkok</h1>
               <p className="muted">เรารับคิดชื่อแบรนด์และตั้งชื่อแบรนด์ ที่ทำให้คนต้องหยุดดู จดจำ และอยากรู้จักคุณ</p>
+              <Link href="/lucky-name-checker" className="pill new-tool" data-cursor="Try it">
+                <span className="chip">ใหม่</span>ตรวจชื่อร้านมงคลตามวันเกิด ฟรี<span className="arrow">→</span>
+              </Link>
             </div>
             <div className="badges" aria-hidden="true"><i>?</i><i>?</i><i>?</i></div>
             <div className="words" role="img" aria-label="Who's Brand?">

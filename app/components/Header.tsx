@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/#pricing", label: "Pricing" },
   { href: "/#faq", label: "FAQ" },
   { href: "/articles", label: "Articles" },
+  { href: "/lucky-name-checker", label: "Lucky name", isNew: true },
   { href: "/about", label: "About" },
 ];
 
@@ -29,7 +30,7 @@ function useCurrent() {
     return () => io.disconnect();
   }, [path]);
   if (path === "/") return `/#${section}`;
-  return path.startsWith("/work") ? "/#work" : path.startsWith("/articles") ? "/articles" : path === "/about" ? "/about" : "";
+  return path.startsWith("/work") ? "/#work" : path.startsWith("/articles") ? "/articles" : path === "/about" || path === "/lucky-name-checker" ? path : "";
 }
 
 export default function Header() {
@@ -89,7 +90,7 @@ export default function Header() {
         <Link href="/" className="brand" onClick={() => setOpen(false)}>whosbrand?</Link>
         <nav className="nav" aria-label="Main">
           {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} aria-current={current === l.href ? "true" : undefined}>{l.label}</Link>
+            <Link key={l.href} href={l.href} className={l.isNew ? "wide-only" : undefined} aria-current={current === l.href ? "true" : undefined}>{l.label}{l.isNew && <sup>New</sup>}</Link>
           ))}
           <a href={INQUIRY_FORM_URL} target="_blank" rel="noopener noreferrer" data-cursor="Say hi">Inquire ↗</a>
         </nav>
@@ -99,7 +100,7 @@ export default function Header() {
       <div id="menu" className={`menu red${open ? " open" : ""}`}>
         <nav aria-label="Menu">
           {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>{l.label}</Link>
+            <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>{l.label}{l.isNew && <sup>New</sup>}</Link>
           ))}
           <a href={INQUIRY_FORM_URL} target="_blank" rel="noopener noreferrer">Inquire ↗</a>
         </nav>
